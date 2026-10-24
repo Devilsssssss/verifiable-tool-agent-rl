@@ -10,6 +10,7 @@ os.environ.setdefault("USE_TF", "0")
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from toolrl.chat_compat import add_response_schema, get_training_chat_template
 from toolrl.environment import RetailToolEnvironment
 from toolrl.formatting import (
     INPUT_FORMAT,
@@ -30,13 +31,14 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     from transformers import AutoTokenizer
-    from trl.chat_template_utils import add_response_schema, get_training_chat_template
-
     tokenizer = add_response_schema(AutoTokenizer.from_pretrained(args.model_id))
-    tokenizer.chat_template = get_training_chat_template(tokenizer) or tokenizer.chat_template
+    tokenizer.chat_template = (
+        get_training_chat_template(tokenizer, required=True) or tokenizer.chat_template
+    )
     grpo_tokenizer = add_response_schema(AutoTokenizer.from_pretrained(args.model_id))
     grpo_tokenizer.chat_template = (
-        get_training_chat_template(grpo_tokenizer) or grpo_tokenizer.chat_template
+        get_training_chat_template(grpo_tokenizer, required=True)
+        or grpo_tokenizer.chat_template
     )
     sort_template_json(grpo_tokenizer)
     tools = environment_tools(RetailToolEnvironment())

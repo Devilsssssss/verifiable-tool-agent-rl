@@ -34,9 +34,11 @@ escalate_to_human(reason=...)
 
 这说明本轮结果不能简单解释为“GRPO 没学会理由码”。更准确的结论是：**GRPO 初始化与 strict-v3 的输入/动作契约不匹配，奖励无法修复缺失的可观测任务信息。**
 
-## 下一轮边界
+## 后续边界与实际收尾
 
-下一轮只允许先做匹配的双 seed SFT 修复：
+协议要求下一轮先做匹配的双 seed SFT 修复。该修复已经执行完毕；确认集结果为
+seed45 `91/120`、seed46 `112/120`，其中 seed45 未通过预设门槛。因此当前不再
+启动新的 GRPO，以下条目作为后续工作的边界记录：
 
 1. 在系统提示和 `escalate_to_human` 工具 schema 中显式说明 `reason_code` 是必需字段，并公开 `return_window_expired`、`shipped_order_cannot_cancel` 等有限枚举；
 2. 为过期退货加入“检查订单 -> 一次升级 -> 停止”的正例，以及工具拒绝后不得重复请求退货的负例；

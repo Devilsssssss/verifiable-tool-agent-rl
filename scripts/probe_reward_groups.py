@@ -45,9 +45,12 @@ def main() -> int:
     torch.manual_seed(args.seed)
     tokenizer = AutoTokenizer.from_pretrained(args.model_id)
     model = AutoModelForCausalLM.from_pretrained(
-        args.model_id, dtype=torch.bfloat16, attn_implementation="sdpa", device_map="auto"
+        args.model_id,
+        torch_dtype=torch.bfloat16,
+        attn_implementation="sdpa",
+        device_map="auto",
     )
-    model = PeftModel.from_pretrained(model, args.adapter)
+    model = PeftModel.from_pretrained(model, str(args.adapter))
     model.eval()
     policy = TransformersToolPolicy(
         model, tokenizer, max_new_tokens=512, temperature=args.temperature, top_p=args.top_p

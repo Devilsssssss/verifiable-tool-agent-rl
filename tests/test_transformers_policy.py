@@ -52,6 +52,34 @@ def test_normalize_preserves_native_tool_calls() -> None:
     assert normalized["tool_calls"][0]["function"]["arguments"] == {"email": "a@b.test"}
 
 
+def test_qwen3_fallback_parser_without_trl_module() -> None:
+    from toolrl.chat_compat import parse_response
+
+    class Tokenizer:
+        def decode(self, ids, **kwargs):
+            return (
+                "<think>inspect the request</think>\n"
+                '<tool_call>\n{"name":"lookup_user","arguments":{"email":"a@b.test"}}'
+                "\n</tool_call><|im_end|>"
+            )
+
+    response = parse_response(Tokenizer(), [1, 2, 3], prefix=[9])
+
+    assert response == {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+            {
+                "type": "function",
+                "function": {
+                    "name": "lookup_user",
+                    "arguments": {"email": "a@b.test"},
+                },
+            }
+        ],
+    }
+
+
 def test_raw_capture_does_not_correct_email_or_change_policy_output(monkeypatch):
     import sys
 

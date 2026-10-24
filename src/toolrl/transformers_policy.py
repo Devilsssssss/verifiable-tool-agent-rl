@@ -6,6 +6,7 @@ from collections.abc import Callable
 from copy import deepcopy
 from typing import Any
 
+from .chat_compat import add_response_schema, get_training_chat_template, parse_response
 from .formatting import INPUT_FORMAT, canonical_messages, canonical_tool_schemas
 
 os.environ.setdefault("USE_TF", "0")
@@ -82,8 +83,6 @@ class TransformersToolPolicy:
         input_format: str = INPUT_FORMAT,
         capture_generation: bool = False,
     ) -> None:
-        from trl.chat_template_utils import add_response_schema, get_training_chat_template
-
         self.model = model
         self.tokenizer = add_response_schema(tokenizer)
         patched = get_training_chat_template(self.tokenizer)
@@ -104,7 +103,6 @@ class TransformersToolPolicy:
         tools: list[Callable[..., str]],
     ) -> dict[str, Any]:
         import torch
-        from trl.chat_template_utils import parse_response
 
         encoded = self.tokenizer.apply_chat_template(
             canonical_messages(messages) if self.input_format == INPUT_FORMAT else messages,

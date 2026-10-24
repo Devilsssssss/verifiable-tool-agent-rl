@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
+from toolrl.chat_compat import add_response_schema, get_training_chat_template
 from toolrl.environment import RetailToolEnvironment
 from toolrl.formatting import INPUT_FORMAT, sort_template_json
 from toolrl.io import read_jsonl
@@ -47,8 +48,6 @@ def main() -> int:
     from peft import PeftModel
     from transformers import AutoModelForCausalLM, AutoTokenizer
     from trl import GRPOConfig, GRPOTrainer
-    from trl.chat_template_utils import add_response_schema, get_training_chat_template
-
     train_path = args.train or ROOT / f"data/generated/grpo_train_{args.reward_mode}.jsonl"
     rows = read_jsonl(train_path)
     if args.max_train_samples is not None:
@@ -57,17 +56,17 @@ def main() -> int:
 
     tokenizer = AutoTokenizer.from_pretrained(args.model_id)
     tokenizer = add_response_schema(tokenizer)
-    patched_template = get_training_chat_template(tokenizer)
+    patched_template = get_training_chat_template(tokenizer, required=True)
     if patched_template is not None:
         tokenizer.chat_template = patched_template
     sort_template_json(tokenizer)
 
     base_model = AutoModelForCausalLM.from_pretrained(
         args.model_id,
-        dtype=torch.bfloat16,
+        torch_dtype=torch.bfloat16,
         attn_implementation="sdpa",
     )
-    model = PeftModel.from_pretrained(base_model, args.sft_adapter, is_trainable=True)
+    model = PeftModel.from_pretrained(base_model, str(args.sft_adapter), is_trainable=True)
     model.config.use_cache = False
     config = GRPOConfig(
         output_dir=str(args.output_dir),

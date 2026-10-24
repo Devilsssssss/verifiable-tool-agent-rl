@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
+from toolrl.chat_compat import get_training_chat_template
 from toolrl.environment import RetailToolEnvironment
 from toolrl.formatting import INPUT_FORMAT, canonical_tool_schemas, sft_conversation
 from toolrl.io import read_jsonl
@@ -50,10 +51,8 @@ def main() -> int:
     from peft import LoraConfig
     from transformers import AutoTokenizer
     from trl import SFTConfig, SFTTrainer
-    from trl.chat_template_utils import get_training_chat_template
-
     tokenizer = AutoTokenizer.from_pretrained(args.model_id)
-    patched_template = get_training_chat_template(tokenizer)
+    patched_template = get_training_chat_template(tokenizer, required=True)
     if patched_template is not None:
         tokenizer.chat_template = patched_template
     tools = environment_tools(

@@ -71,12 +71,13 @@ def main() -> int:
     tokenizer = AutoTokenizer.from_pretrained(args.model_id)
     model = AutoModelForCausalLM.from_pretrained(
         args.model_id,
-        dtype=torch.bfloat16,
+        torch_dtype=torch.bfloat16,
         attn_implementation="sdpa",
         device_map="auto",
     )
     if args.adapter:
-        model = PeftModel.from_pretrained(model, args.adapter)
+        # PEFT's local-path validator expects a string, not pathlib.Path.
+        model = PeftModel.from_pretrained(model, str(args.adapter))
     model.eval()
     policy = TransformersToolPolicy(
         model,

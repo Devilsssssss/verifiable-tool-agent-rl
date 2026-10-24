@@ -11,6 +11,7 @@ os.environ.setdefault("USE_TF", "0")
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from toolrl.chat_compat import add_response_schema, get_training_chat_template
 from toolrl.environment import RetailToolEnvironment
 from toolrl.formatting import (
     INPUT_FORMAT,
@@ -40,12 +41,10 @@ def main() -> int:
     from datasets import Dataset
     from transformers import AutoTokenizer
     from trl import SFTConfig, SFTTrainer
-    from trl.chat_template_utils import add_response_schema, get_training_chat_template
-
     tokenizer = AutoTokenizer.from_pretrained(args.model_id)
     inference_tokenizer = add_response_schema(AutoTokenizer.from_pretrained(args.model_id))
     for current in (tokenizer, inference_tokenizer):
-        patched = get_training_chat_template(current)
+        patched = get_training_chat_template(current, required=True)
         if patched is not None:
             current.chat_template = patched
     tools = environment_tools(

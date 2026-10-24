@@ -2,7 +2,7 @@
 
 一个研究 Agentic RL 与大模型后训练的实验项目：在有状态的本地零售环境中训练小模型完成多轮工具调用，并用数据库终态与策略约束给出可执行、可复核的奖励。
 
-最新进展：位置平衡 SFT 的 v10 基线在新冻结的 120 条退货泛化任务上为 **58/120、54/120、46/120**。预注册的 return-v11 等视图年龄分布干预在 seed45/46 上分别得到 **56/120、81/120**，但在旧确认集回归上都低于匹配 v10（96/120 对 105/120、101/120）。随后完成了 return-boundary-v1 的 seed45/46 监督边界对照：holdout 为 **78/120、98/120**，但旧确认集回归为 **87/120、103/120**，一个 seed 明显回归、一个 seed 只是不确定的小幅变化，目标订单检查率也未达到全量门槛。最后按冻结协议完成了双 seed GRPO：新 holdout 上 seed45 为 **56/120**（匹配 SFT 也是 56/120），seed46 为 **51/120**（匹配 SFT 为 52/120），目标检查和政策合规均未达门槛。因此本项目目前的可信结论是“RL 增益未证实”，而不是声称稳定的 Agentic RL 或后训练增益。逐条失败归因显示过期退货分支的理由码契约没有在初始化 SFT 的可观测输入中显式提供；下一步应先修复输入/动作契约并做 SFT 复验，不继续调 GRPO。详见[最终 GRPO 协议](docs/grpo_final_protocol.md)、[GRPO 失败归因](docs/grpo_failure_analysis.md)、[边界对照结果](docs/return_boundary_v1_results.md)、[基线结果与限制](docs/return_holdout_baseline_results.md)、[v11 结果报告](docs/return_v11_results.md)和[边界训练协议](docs/return_boundary_training_protocol.md)。
+最新进展：位置平衡 SFT 的 v10 基线在新冻结的 120 条退货泛化任务上为 **58/120、54/120、46/120**。预注册的 return-v11 等视图年龄分布干预在 seed45/46 上分别得到 **56/120、81/120**，但在旧确认集回归上都低于匹配 v10（96/120 对 105/120、101/120）。随后完成了 return-boundary-v1 的 seed45/46 监督边界对照：holdout 为 **78/120、98/120**，但旧确认集回归为 **87/120、103/120**，一个 seed 明显回归、一个 seed 只是不确定的小幅变化，目标订单检查率也未达到全量门槛。最后按冻结协议完成了双 seed GRPO：新 holdout 上 seed45 为 **56/120**（匹配 SFT 也是 56/120），seed46 为 **51/120**（匹配 SFT 为 52/120），目标检查和政策合规均未达门槛。因此本项目目前的可信结论是“RL 增益未证实”，而不是声称稳定的 Agentic RL 或后训练增益。随后完成的 reason-code-v1 双 seed SFT 确认集结果为 **91/120、112/120**，但 seed45 未达到预设门槛，当前停止新的 RL 调参。详见[最终 GRPO 协议](docs/grpo_final_protocol.md)、[GRPO 失败归因](docs/grpo_failure_analysis.md)、[边界对照结果](docs/return_boundary_v1_results.md)、[基线结果与限制](docs/return_holdout_baseline_results.md)、[v11 结果报告](docs/return_v11_results.md)和[理由码 SFT 协议](docs/reason_code_sft_protocol.md)。
 
 对外快速入口：[一页项目说明](docs/project_brief.md)；实验路线与决策记录见[实验索引](docs/experiment_index.md)。
 
@@ -403,7 +403,7 @@ python scripts/audit_rollouts.py \
 - v10的seed46/47复验保持了总体成功率，但未完全复现目标订单检查门槛；尚未证明跨训练seed、任务生成机制或真实系统的订单选择泛化。
 - v10 seed45的15个失败全部在退货分支；seed46/47各失败19条，且分别有5条和12条第二位目标检查失败。退货策略与目标检查仍需处理。
 - return-boundary-v1 的 seed45/46 已完成：退货 holdout 为 78/120、98/120，旧确认集回归为 87/120、103/120；seed45 出现明显回归，seed46 只有不确定的小幅净增，位置 2 和目标订单检查仍未达到预注册门槛。因此当前不启动 GRPO。
-- reason-code-v1 SFT 修复已完成离线数据与契约审计：同预算 900/120 视图、strict-v3 专家重放 360/360 通过；评分协议与输入契约已解耦，双 seed 服务器训练和确认集评测仍待完成。详见 [reason-code-v1 SFT 协议](docs/reason_code_sft_protocol.md)。
+- reason-code-v1 SFT 修复已完成离线数据与契约审计、双 seed 服务器训练和确认集评测：seed45 为 91/120、seed46 为 112/120；seed45 未达到门槛，因此不启动新的 GRPO。该确认集与最终 GRPO holdout 不同，不能写成 RL 增益。详见 [reason-code-v1 SFT 协议](docs/reason_code_sft_protocol.md)。
 - 测试结果已用于诊断和设计后续训练数据，因此属于开发阶段的探索性评测；后续确认实验需要另设未用于调参的评测集。
 - 当前严格奖励把可恢复的参数格式错误和业务政策违规都视为失败；应先明确奖励设计与恢复能力的研究目标，再开展新的 RL 对照。
 - SQLite 工具环境比真实客服系统更干净，结论不能直接外推到生产环境。
