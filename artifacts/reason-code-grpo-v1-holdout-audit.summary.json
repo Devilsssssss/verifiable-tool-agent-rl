@@ -1,0 +1,41 @@
+{
+  "status": "frozen-before-reason-code-grpo-evaluation",
+  "seed": 20261031,
+  "id_offset": 60000000,
+  "tasks": 120,
+  "family_counts": {
+    "return_eligible": 60,
+    "return_expired": 60
+  },
+  "position_counts": {
+    "1": 60,
+    "2": 60
+  },
+  "audit": {
+    "tasks": 600,
+    "split_counts": {
+      "return-holdout": 120,
+      "test": 120,
+      "train": 300,
+      "validation": 60
+    },
+    "family_counts": {
+      "cancel_processing": 96,
+      "cancel_shipped": 96,
+      "exchange_cheaper": 96,
+      "return_eligible": 156,
+      "return_expired": 156
+    },
+    "expert_successes": 600,
+    "noop_successes": 0,
+    "direct_shortcut_successes": 0,
+    "mean_expert_shaped_reward": 1.4000000000000001,
+    "entity_overlap_across_splits": 0,
+    "task_sha256": "8a2db634d4d56512cf5331c8fe9d10479e15de760361a3c6bb7bd705de6d8710",
+    "status": "pass"
+  },
+  "file_sha256": "c50ce7692d3439de72b4eae64f71c9f1de118c1fc93fe49181bb831242db77c0",
+  "scoring_protocol": "strict-v3-reason-code",
+  "input_contract": "reason-code-v1",
+  "selection_policy": "Freeze before evaluating any candidate adapter; do not tune on outcomes."
+}

@@ -65,6 +65,7 @@ def main() -> int:
                 output_dir=temporary,
                 assistant_only_loss=True,
                 completion_only_loss=True,
+                loss_type="nll",
                 max_length=args.max_length,
                 packing=False,
                 report_to="none",

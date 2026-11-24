@@ -16,9 +16,14 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 from toolrl.chat_compat import add_response_schema, get_training_chat_template
-from toolrl.environment import RetailToolEnvironment
+from toolrl.environment import ReasonCodeRetailToolEnvironment, RetailToolEnvironment
 from toolrl.formatting import INPUT_FORMAT, sort_template_json
 from toolrl.io import read_jsonl
+from toolrl.prompts import (
+    INPUT_CONTRACTS,
+    LEGACY_INPUT_CONTRACT,
+    REASON_CODE_INPUT_CONTRACTS,
+)
 
 
 def main() -> int:
@@ -39,6 +44,9 @@ def main() -> int:
     parser.add_argument("--top-p", type=float, default=0.9)
     parser.add_argument("--max-train-samples", type=int)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--input-contract", choices=INPUT_CONTRACTS, default=LEGACY_INPUT_CONTRACT
+    )
     args = parser.parse_args()
     if args.max_steps < 1 or args.num_generations < 2:
         raise ValueError("require positive max_steps and at least two generations")
@@ -53,6 +61,12 @@ def main() -> int:
     if args.max_train_samples is not None:
         rows = rows[: args.max_train_samples]
     dataset = Dataset.from_list(rows)
+    row_contracts = {row.get("input_contract", LEGACY_INPUT_CONTRACT) for row in rows}
+    if row_contracts != {args.input_contract}:
+        raise ValueError(
+            f"training rows use input contracts {sorted(row_contracts)}, "
+            f"but --input-contract is {args.input_contract}"
+        )
 
     tokenizer = AutoTokenizer.from_pretrained(args.model_id)
     tokenizer = add_response_schema(tokenizer)
@@ -100,7 +114,11 @@ def main() -> int:
         args=config,
         train_dataset=dataset,
         processing_class=tokenizer,
-        environment_factory=RetailToolEnvironment,
+        environment_factory=(
+            ReasonCodeRetailToolEnvironment
+            if args.input_contract in REASON_CODE_INPUT_CONTRACTS
+            else RetailToolEnvironment
+        ),
     )
     result = trainer.train()
     trainer.save_model(str(args.output_dir))
@@ -125,6 +143,7 @@ def main() -> int:
         "top_p": args.top_p,
         "seed": args.seed,
         "input_format": INPUT_FORMAT,
+        "input_contract": args.input_contract,
         "train_path": str(train_path),
         "train_sha256": hashlib.sha256(train_path.read_bytes()).hexdigest(),
         "sft_adapter_sha256": {

@@ -89,6 +89,11 @@ def main() -> int:
         max_length=args.max_length,
         assistant_only_loss=True,
         completion_only_loss=True,
+        # TRL 1.14 defaults to chunked_nll, whose signature patch is
+        # incompatible with the pinned Transformers 5.2 Qwen loader.
+        # Standard NLL is mathematically equivalent for this adapter run and
+        # keeps training/audit behavior stable across the server environment.
+        loss_type="nll",
         packing=False,
         eval_strategy="epoch",
         save_strategy="epoch",
@@ -135,6 +140,7 @@ def main() -> int:
         "seed": args.seed,
         "assistant_only_loss": True,
         "completion_only_loss": True,
+        "loss_type": "nll",
         "repair_prefix_supervised": False,
         "input_format": INPUT_FORMAT,
         "input_contract": args.input_contract,

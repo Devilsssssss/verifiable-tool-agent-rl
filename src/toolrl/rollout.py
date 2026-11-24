@@ -11,7 +11,7 @@ from .expert import reset_environment
 from .prompts import (
     INPUT_CONTRACTS,
     LEGACY_INPUT_CONTRACT,
-    REASON_CODE_INPUT_CONTRACT,
+    REASON_CODE_INPUT_CONTRACTS,
     conversation_prompt,
 )
 from .schemas import AgentTask
@@ -30,7 +30,7 @@ def environment_tools(
         _tool_adapter(
             environment,
             name,
-            require_reason_code=input_contract == REASON_CODE_INPUT_CONTRACT,
+            require_reason_code=input_contract in REASON_CODE_INPUT_CONTRACTS,
         )
         for name, method in inspect.getmembers(type(environment), predicate=inspect.isfunction)
         if name not in {"reset", "get_reward"} and not name.startswith("_")

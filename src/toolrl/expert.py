@@ -229,5 +229,6 @@ def grpo_row(
         "optimal_steps": task.optimal_steps,
         "reward_mode": reward_mode,
         "scoring_protocol": scoring_protocol,
+        "input_contract": input_contract,
     }
 

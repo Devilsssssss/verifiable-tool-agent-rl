@@ -1,0 +1,46 @@
+{
+  "status": "audited-before-sft-training",
+  "output_dir": "data\\observable-reason-code-v2",
+  "scoring_protocol": "strict-v3-reason-code",
+  "input_contract": "reason-code-v2",
+  "observable_order_search": true,
+  "prompt_contract": "strict-v3 system rules expose the required reason_code enum and forbid retrying request_return after return_window_closed",
+  "splits": {
+    "train": {
+      "source": "F:\\\u627e\u5b9e\u4e60\\verifiable-tool-agent-rl\\data\\return-boundary-v1\\tasks_train.jsonl",
+      "source_sha256": "f2da50d596253f00462245de7c6c0d5de2a7b26a5872a95532ce671f9f3c3342",
+      "tasks": 300,
+      "strict_v3_expert_successes": 300,
+      "normal_views": 300,
+      "repair_views": 300,
+      "lookup_views": 300,
+      "observable_search_tasks": 300,
+      "observable_search_inspections": 360,
+      "total_training_views": 900,
+      "output_sha256": {
+        "tasks": "6aebe3a9eb8f619a176f3a2135457ad4461eb529ca8f257391a97500583d1189",
+        "normal": "b7103258fce70b8b41b35f6f51e4720ede91534b81132ca47d1baac2c1f99429",
+        "repairs": "b21f65e61ad0a618def135970f754fec4bbd3afbffab25b8253733cebc2caac0",
+        "lookup": "9a3172966690e40f47b9d9abaf3654493cda8d9898c5ff444fc0a231a51106c6",
+        "extra": "9863df490f03c94b2a17a2d77d0eab911eac47146d90541d452c89324d90a0dd"
+      }
+    },
+    "validation": {
+      "source": "F:\\\u627e\u5b9e\u4e60\\verifiable-tool-agent-rl\\data\\generated\\tasks_validation.jsonl",
+      "source_sha256": "486f40e7bb804155471e3707575d536f63395ac5cf3a93886f2a7e6d16dd9942",
+      "tasks": 60,
+      "strict_v3_expert_successes": 60,
+      "normal_views": 60,
+      "repair_views": 60,
+      "lookup_views": 0,
+      "observable_search_tasks": 60,
+      "observable_search_inspections": 60,
+      "total_training_views": null,
+      "output_sha256": {
+        "tasks": "2c0abbbb240e682fef43d0e08e8bfb86693bab679b67c04ca3c3f00dc216fe47",
+        "normal": "f098e7780ea49bfdda9d2995a3544fa73bf93684e97e4f7609dcc9c8f5008842",
+        "repairs": "d5fbe92bd28f40a5c7add2038949a01c795d442cfcd592f917ac1afe057d9cf5"
+      }
+    }
+  }
+}

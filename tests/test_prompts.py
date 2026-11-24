@@ -2,7 +2,11 @@ from __future__ import annotations
 
 import pytest
 
-from toolrl.prompts import REASON_CODE_INPUT_CONTRACT, conversation_prompt
+from toolrl.prompts import (
+    OBSERVABLE_REASON_CODE_INPUT_CONTRACT,
+    REASON_CODE_INPUT_CONTRACT,
+    conversation_prompt,
+)
 
 
 def test_strict_v2_prompt_remains_unchanged() -> None:
@@ -27,3 +31,15 @@ def test_reason_code_prompt_exposes_contract() -> None:
 def test_prompt_rejects_unknown_input_contract() -> None:
     with pytest.raises(ValueError, match="unsupported input contract"):
         conversation_prompt("return the item", input_contract="unknown")
+
+
+def test_observable_reason_code_prompt_forbids_hidden_order_id_inference() -> None:
+    messages = conversation_prompt(
+        "return the item",
+        input_contract=OBSERVABLE_REASON_CODE_INPUT_CONTRACT,
+    )
+
+    content = messages[0]["content"]
+    assert "reason_code" in content
+    assert "Never infer an order ID" in content
+    assert "inspect candidates" in content

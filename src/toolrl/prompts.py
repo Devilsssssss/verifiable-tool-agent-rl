@@ -21,9 +21,22 @@ Strict escalation rules for this task:
 - Do not retry `request_return` after the environment reports `return_window_closed`.
 """
 
+OBSERVABLE_ORDER_SEARCH_SYSTEM_RULES = """
+Order identification rules:
+- Never infer an order ID from hidden task structure, list position, or memory.
+- When the request identifies an item and an account has multiple candidate orders, inspect candidates with `get_order` in the order returned by `list_orders`.
+- Compare each inspected line item with the item named by the user; continue to the next candidate when it does not match.
+- Do not change or escalate any order until the requested item's order has been identified and inspected.
+"""
+
 LEGACY_INPUT_CONTRACT = "legacy"
 REASON_CODE_INPUT_CONTRACT = "reason-code-v1"
-INPUT_CONTRACTS = (LEGACY_INPUT_CONTRACT, REASON_CODE_INPUT_CONTRACT)
+OBSERVABLE_REASON_CODE_INPUT_CONTRACT = "reason-code-v2"
+REASON_CODE_INPUT_CONTRACTS = (
+    REASON_CODE_INPUT_CONTRACT,
+    OBSERVABLE_REASON_CODE_INPUT_CONTRACT,
+)
+INPUT_CONTRACTS = (LEGACY_INPUT_CONTRACT, *REASON_CODE_INPUT_CONTRACTS)
 
 
 def conversation_prompt(
@@ -35,6 +48,12 @@ def conversation_prompt(
         system_prompt = SYSTEM_PROMPT
     elif input_contract == REASON_CODE_INPUT_CONTRACT:
         system_prompt = SYSTEM_PROMPT + REASON_CODE_SYSTEM_RULES
+    elif input_contract == OBSERVABLE_REASON_CODE_INPUT_CONTRACT:
+        system_prompt = (
+            SYSTEM_PROMPT
+            + REASON_CODE_SYSTEM_RULES
+            + OBSERVABLE_ORDER_SEARCH_SYSTEM_RULES
+        )
     else:
         raise ValueError(f"unsupported input contract: {input_contract}")
     return [

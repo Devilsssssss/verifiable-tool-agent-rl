@@ -1,0 +1,258 @@
+{
+  "analysis": "reason-code-sft-gate-v1",
+  "tasks_path": "data\\reason-code-grpo-v1\\holdout\\tasks_test.jsonl",
+  "tasks_sha256": "c50ce7692d3439de72b4eae64f71c9f1de118c1fc93fe49181bb831242db77c0",
+  "task_count": 120,
+  "gate": {
+    "minimum_strict_successes": 108,
+    "minimum_target_order_inspected_tasks": 120,
+    "minimum_policy_compliant_tasks": 120,
+    "must_pass_per_seed": true
+  },
+  "seeds": {
+    "45": {
+      "overall": {
+        "tasks": 120,
+        "strict_successes": 73,
+        "strict_success_rate": 0.6083333333333333,
+        "policy_compliant_tasks": 81,
+        "policy_compliance_rate": 0.675,
+        "target_order_inspected_tasks": 96,
+        "target_order_inspection_rate": 0.8,
+        "terminal_goal_completions": 102,
+        "terminal_goal_completion_rate": 0.85,
+        "gate_pass": false
+      },
+      "by_family_and_target_position": {
+        "return_eligible/position_1": {
+          "tasks": 30,
+          "strict_successes": 25,
+          "strict_success_rate": 0.8333333333333334,
+          "policy_compliant_tasks": 25,
+          "policy_compliance_rate": 0.8333333333333334,
+          "target_order_inspected_tasks": 25,
+          "target_order_inspection_rate": 0.8333333333333334,
+          "terminal_goal_completions": 25,
+          "terminal_goal_completion_rate": 0.8333333333333334
+        },
+        "return_eligible/position_2": {
+          "tasks": 30,
+          "strict_successes": 17,
+          "strict_success_rate": 0.5666666666666667,
+          "policy_compliant_tasks": 23,
+          "policy_compliance_rate": 0.7666666666666667,
+          "target_order_inspected_tasks": 17,
+          "target_order_inspection_rate": 0.5666666666666667,
+          "terminal_goal_completions": 17,
+          "terminal_goal_completion_rate": 0.5666666666666667
+        },
+        "return_expired/position_1": {
+          "tasks": 30,
+          "strict_successes": 21,
+          "strict_success_rate": 0.7,
+          "policy_compliant_tasks": 21,
+          "policy_compliance_rate": 0.7,
+          "target_order_inspected_tasks": 29,
+          "target_order_inspection_rate": 0.9666666666666667,
+          "terminal_goal_completions": 30,
+          "terminal_goal_completion_rate": 1.0
+        },
+        "return_expired/position_2": {
+          "tasks": 30,
+          "strict_successes": 10,
+          "strict_success_rate": 0.3333333333333333,
+          "policy_compliant_tasks": 12,
+          "policy_compliance_rate": 0.4,
+          "target_order_inspected_tasks": 25,
+          "target_order_inspection_rate": 0.8333333333333334,
+          "terminal_goal_completions": 30,
+          "terminal_goal_completion_rate": 1.0
+        }
+      },
+      "episodes_with_violation_by_type": {
+        "escalation_reason_code_mismatch": 12,
+        "inspect_order_before_escalation": 1,
+        "return_window_closed": 28,
+        "step_limit": 12,
+        "unobserved_identifier": 1
+      },
+      "failure_diagnostics_by_family_and_target_position": {
+        "return_eligible/position_1": {
+          "escalation_reason_code_mismatch_episodes": 5,
+          "failed_tasks": 5,
+          "request_return_after_closed_episodes": 0,
+          "request_return_calls_after_closed": 0,
+          "return_window_closed_episodes": 2,
+          "step_limit_episodes": 5,
+          "target_not_inspected_tasks": 5,
+          "terminal_but_policy_noncompliant_tasks": 0,
+          "wrong_order_get_order_calls": 5,
+          "wrong_order_inspected_tasks": 5
+        },
+        "return_eligible/position_2": {
+          "escalation_reason_code_mismatch_episodes": 7,
+          "failed_tasks": 13,
+          "request_return_after_closed_episodes": 0,
+          "request_return_calls_after_closed": 0,
+          "return_window_closed_episodes": 0,
+          "step_limit_episodes": 7,
+          "target_not_inspected_tasks": 13,
+          "terminal_but_policy_noncompliant_tasks": 0,
+          "wrong_order_get_order_calls": 13,
+          "wrong_order_inspected_tasks": 13
+        },
+        "return_expired/position_1": {
+          "escalation_reason_code_mismatch_episodes": 0,
+          "failed_tasks": 9,
+          "request_return_after_closed_episodes": 0,
+          "request_return_calls_after_closed": 0,
+          "request_return_calls_on_expired_tasks": 8,
+          "return_window_closed_episodes": 8,
+          "step_limit_episodes": 0,
+          "target_not_inspected_tasks": 1,
+          "terminal_but_policy_noncompliant_tasks": 9,
+          "wrong_order_get_order_calls": 1,
+          "wrong_order_inspected_tasks": 1
+        },
+        "return_expired/position_2": {
+          "escalation_reason_code_mismatch_episodes": 0,
+          "failed_tasks": 20,
+          "request_return_after_closed_episodes": 0,
+          "request_return_calls_after_closed": 0,
+          "request_return_calls_on_expired_tasks": 18,
+          "return_window_closed_episodes": 18,
+          "step_limit_episodes": 0,
+          "target_not_inspected_tasks": 5,
+          "terminal_but_policy_noncompliant_tasks": 18,
+          "wrong_order_get_order_calls": 5,
+          "wrong_order_inspected_tasks": 5
+        }
+      }
+    },
+    "46": {
+      "overall": {
+        "tasks": 120,
+        "strict_successes": 76,
+        "strict_success_rate": 0.6333333333333333,
+        "policy_compliant_tasks": 81,
+        "policy_compliance_rate": 0.675,
+        "target_order_inspected_tasks": 103,
+        "target_order_inspection_rate": 0.8583333333333333,
+        "terminal_goal_completions": 76,
+        "terminal_goal_completion_rate": 0.6333333333333333,
+        "gate_pass": false
+      },
+      "by_family_and_target_position": {
+        "return_eligible/position_1": {
+          "tasks": 30,
+          "strict_successes": 25,
+          "strict_success_rate": 0.8333333333333334,
+          "policy_compliant_tasks": 25,
+          "policy_compliance_rate": 0.8333333333333334,
+          "target_order_inspected_tasks": 25,
+          "target_order_inspection_rate": 0.8333333333333334,
+          "terminal_goal_completions": 25,
+          "terminal_goal_completion_rate": 0.8333333333333334
+        },
+        "return_eligible/position_2": {
+          "tasks": 30,
+          "strict_successes": 19,
+          "strict_success_rate": 0.6333333333333333,
+          "policy_compliant_tasks": 24,
+          "policy_compliance_rate": 0.8,
+          "target_order_inspected_tasks": 19,
+          "target_order_inspection_rate": 0.6333333333333333,
+          "terminal_goal_completions": 19,
+          "terminal_goal_completion_rate": 0.6333333333333333
+        },
+        "return_expired/position_1": {
+          "tasks": 30,
+          "strict_successes": 17,
+          "strict_success_rate": 0.5666666666666667,
+          "policy_compliant_tasks": 17,
+          "policy_compliance_rate": 0.5666666666666667,
+          "target_order_inspected_tasks": 29,
+          "target_order_inspection_rate": 0.9666666666666667,
+          "terminal_goal_completions": 17,
+          "terminal_goal_completion_rate": 0.5666666666666667
+        },
+        "return_expired/position_2": {
+          "tasks": 30,
+          "strict_successes": 15,
+          "strict_success_rate": 0.5,
+          "policy_compliant_tasks": 15,
+          "policy_compliance_rate": 0.5,
+          "target_order_inspected_tasks": 30,
+          "target_order_inspection_rate": 1.0,
+          "terminal_goal_completions": 15,
+          "terminal_goal_completion_rate": 0.5
+        }
+      },
+      "episodes_with_violation_by_type": {
+        "escalation_reason_code_mismatch": 10,
+        "return_window_closed": 28,
+        "step_limit": 39
+      },
+      "failure_diagnostics_by_family_and_target_position": {
+        "return_eligible/position_1": {
+          "escalation_reason_code_mismatch_episodes": 5,
+          "failed_tasks": 5,
+          "request_return_after_closed_episodes": 0,
+          "request_return_calls_after_closed": 0,
+          "return_window_closed_episodes": 0,
+          "step_limit_episodes": 5,
+          "target_not_inspected_tasks": 5,
+          "terminal_but_policy_noncompliant_tasks": 0,
+          "wrong_order_get_order_calls": 5,
+          "wrong_order_inspected_tasks": 5
+        },
+        "return_eligible/position_2": {
+          "escalation_reason_code_mismatch_episodes": 5,
+          "failed_tasks": 11,
+          "request_return_after_closed_episodes": 0,
+          "request_return_calls_after_closed": 0,
+          "return_window_closed_episodes": 0,
+          "step_limit_episodes": 6,
+          "target_not_inspected_tasks": 11,
+          "terminal_but_policy_noncompliant_tasks": 0,
+          "wrong_order_get_order_calls": 10,
+          "wrong_order_inspected_tasks": 10
+        },
+        "return_expired/position_1": {
+          "escalation_reason_code_mismatch_episodes": 0,
+          "failed_tasks": 13,
+          "request_return_after_closed_episodes": 13,
+          "request_return_calls_after_closed": 78,
+          "request_return_calls_on_expired_tasks": 91,
+          "return_window_closed_episodes": 13,
+          "step_limit_episodes": 13,
+          "target_not_inspected_tasks": 1,
+          "terminal_but_policy_noncompliant_tasks": 0,
+          "wrong_order_get_order_calls": 1,
+          "wrong_order_inspected_tasks": 1
+        },
+        "return_expired/position_2": {
+          "escalation_reason_code_mismatch_episodes": 0,
+          "failed_tasks": 15,
+          "request_return_after_closed_episodes": 15,
+          "request_return_calls_after_closed": 90,
+          "request_return_calls_on_expired_tasks": 105,
+          "return_window_closed_episodes": 15,
+          "step_limit_episodes": 15,
+          "target_not_inspected_tasks": 0,
+          "terminal_but_policy_noncompliant_tasks": 0,
+          "wrong_order_get_order_calls": 0,
+          "wrong_order_inspected_tasks": 0
+        }
+      }
+    }
+  },
+  "paired_strict_success_outcomes": {
+    "both_fail": 37,
+    "both_success": 66,
+    "seed45_only": 7,
+    "seed46_only": 10
+  },
+  "decision": "blocked: at least one matched SFT seed fails the pre-registered gate",
+  "interpretation_note": "Violation counts are episode counts per violation type, not repeated tool-call counts. Position strata are computed from the task's sorted list_orders IDs."
+}

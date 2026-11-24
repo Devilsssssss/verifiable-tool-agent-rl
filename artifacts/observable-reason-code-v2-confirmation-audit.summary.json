@@ -1,0 +1,44 @@
+{
+  "status": "frozen-before-observable-reason-code-v2-evaluation",
+  "seed": 20261113,
+  "id_offset": 80000000,
+  "tasks": 120,
+  "family_counts": {
+    "return_eligible": 60,
+    "return_expired": 60
+  },
+  "position_counts": {
+    "1": 60,
+    "2": 60
+  },
+  "observable_search_inspections": 180,
+  "strict_v3_expert_successes": 120,
+  "audit": {
+    "tasks": 720,
+    "split_counts": {
+      "observable-reason-code-v2-confirmation": 120,
+      "return-holdout": 120,
+      "test": 120,
+      "train": 300,
+      "validation": 60
+    },
+    "family_counts": {
+      "cancel_processing": 96,
+      "cancel_shipped": 96,
+      "exchange_cheaper": 96,
+      "return_eligible": 216,
+      "return_expired": 216
+    },
+    "expert_successes": 720,
+    "noop_successes": 0,
+    "direct_shortcut_successes": 0,
+    "mean_expert_shaped_reward": 1.3999999999999841,
+    "entity_overlap_across_splits": 0,
+    "task_sha256": "89d356d4dc4f3d3a0e37b0f143f786f7c692fc54ca5828d35ad2885ef2571738",
+    "status": "pass"
+  },
+  "file_sha256": "a59fc1d3056127ea09eb96d6e71072a0a872ac1fe4e94753c85c51de97b38569",
+  "scoring_protocol": "strict-v3-reason-code",
+  "input_contract": "reason-code-v2",
+  "selection_policy": "Freeze before evaluating either SFT seed; do not tune on outcomes."
+}

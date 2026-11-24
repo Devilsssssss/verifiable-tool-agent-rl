@@ -11,7 +11,8 @@
 - 通过诊断定位首步邮箱字段污染和“总选列表第一项”的订单位置捷径；
 - 用等预算位置平衡 SFT 和退货边界监督对照验证假设，做 seed45/46/47 复验、holdout、旧确认集回归和 task-level gained/lost 分析；
 - 保留负结果：收益依赖训练 seed，目标订单检查和位置 2 仍未过门槛。按冻结协议完成的双 seed GRPO 没有超过匹配 SFT，因此没有把训练过程包装成 RL 增益，并停止继续调参。
-- reason-code-v1 的同预算双 seed SFT 修复已完成服务器训练和 120 条确认集评测：seed45 为 91/120，seed46 为 112/120；seed45 未达到门槛，因此仍不启动新的 GRPO。该确认集与最终 GRPO holdout 不同，不能把这组结果写成 RL 增益。
+- reason-code-v1 SFT 在独立新 holdout 上做了进入 RL 前的基线门槛检查：seed45 为 73/120、seed46 为 76/120；目标订单检查为 96/120、103/120，策略合规均为 81/120，因此按协议没有启动 GRPO。两组 rollout 各 120/120 条均通过独立重放，分层结果显示目标位置 2 和过期退货仍是短板。该 holdout 已用于失败分析，后续若再训练必须另冻确认集；RL 增益仍未证实。
+- 当前新增 `observable-reason-code-v2` 监督对照：训练标签显式示范按可见候选顺序检查订单，避免直接使用隐藏目标 ID。900 条训练视图的真实 mask 审计已通过；云端 seed45 已完成，manifest 中四份训练/验证数据哈希与冻结审计一致；seed46 尚未训练，两个 seed 的冻结确认集评测均待完成，因此目前没有 v2 性能结论。
 
 ## 主要结果
 
@@ -29,3 +30,4 @@ v8 的 60/120 成功全部来自目标订单第一位，暴露了位置捷径。
 - [实验索引与决策记录](experiment_index.md)
 - [退货边界结果](return_boundary_v1_results.md)
 - [项目问答与限制](project_qa.md)
+- [reason-code-v1 新 SFT 门槛与 RL 阻断记录](reason_code_grpo_v1_protocol.md)

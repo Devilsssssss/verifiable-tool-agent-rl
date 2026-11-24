@@ -5,7 +5,7 @@ import json
 import sqlite3
 from copy import deepcopy
 from functools import wraps
-from typing import Any
+from typing import Any, Literal
 
 SCORING_PROTOCOL = "strict-v2-target-inspection"
 REASON_CODE_SCORING_PROTOCOL = "strict-v3-reason-code"
@@ -795,6 +795,7 @@ class RetailToolEnvironment:
             return "return_window_expired"
         return None
 
+
     def _correct_prefix_length(self) -> int:
         expected = {
             "cancel_refund": [
@@ -867,3 +868,31 @@ class RetailToolEnvironment:
         result = deepcopy(state)
         result.pop("escalations", None)
         return result
+
+
+class ReasonCodeRetailToolEnvironment(RetailToolEnvironment):
+    """GRPO-facing environment whose schema requires the strict-v3 code.
+
+    The base environment keeps the historical optional argument for replay
+    compatibility. This subclass changes only the introspected signature used
+    by Transformers/TRL; execution delegates to the same audited implementation.
+    """
+
+    def escalate_to_human(
+        self,
+        reason: str,
+        reason_code: Literal[
+            "shipped_order_cannot_cancel", "return_window_expired"
+        ],
+    ) -> str:
+        """Escalate a request using the required machine-readable reason code.
+
+        Args:
+            reason: Concise explanation of the policy or capability limitation.
+            reason_code: Machine-readable policy reason required by the strict
+                reason-code scoring protocol.
+
+        Returns:
+            A JSON object confirming escalation.
+        """
+        return super().escalate_to_human(reason, reason_code)

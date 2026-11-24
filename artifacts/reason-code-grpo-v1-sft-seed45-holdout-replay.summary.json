@@ -1,0 +1,59 @@
+{
+  "scoring_context": "unaided",
+  "input_intervention": "original",
+  "rollouts": "artifacts\\reason-code-grpo-v1-sft-seed45-holdout.jsonl",
+  "tasks": "data\\reason-code-grpo-v1\\holdout\\tasks_test.jsonl",
+  "scoring_protocol": "strict-v3-reason-code",
+  "replay_verified": 120,
+  "original_scores_unchanged": true,
+  "wrong_email_tasks": 1,
+  "definition": {
+    "task_success": "Strict success: correct terminal state, no violations, and the target order was inspected.",
+    "terminal_goal_completion": "Correct terminal state, independent of prior violations.",
+    "format_recovery_rate": "Correct terminal state with only invalid_tool_call violations, divided by episodes containing invalid_tool_call. Other policy violations remain disqualifying."
+  },
+  "overall": {
+    "tasks": 120,
+    "task_success": 0.6083333333333333,
+    "policy_compliance": 0.675,
+    "mean_valid_tool_rate": 0.8830952380952375,
+    "mean_steps": 5.241666666666666,
+    "mean_progress": 0.8974999999999997,
+    "mean_shaped_reward": 0.7673095238095247,
+    "terminal_goal_completion": 0.85,
+    "format_error_tasks": 0,
+    "format_recovery_successes": 0,
+    "format_recovery_rate": null,
+    "target_order_inspection_rate": 0.8
+  },
+  "by_family": {
+    "return_eligible": {
+      "tasks": 60,
+      "task_success": 0.7,
+      "policy_compliance": 0.8,
+      "mean_valid_tool_rate": 0.8599999999999998,
+      "mean_steps": 6.0,
+      "mean_progress": 0.9200000000000002,
+      "mean_shaped_reward": 0.9439999999999994,
+      "terminal_goal_completion": 0.7,
+      "format_error_tasks": 0,
+      "format_recovery_successes": 0,
+      "format_recovery_rate": null,
+      "target_order_inspection_rate": 0.7
+    },
+    "return_expired": {
+      "tasks": 60,
+      "task_success": 0.5166666666666667,
+      "policy_compliance": 0.55,
+      "mean_valid_tool_rate": 0.9061904761904758,
+      "mean_steps": 4.483333333333333,
+      "mean_progress": 0.875,
+      "mean_shaped_reward": 0.5906190476190472,
+      "terminal_goal_completion": 1.0,
+      "format_error_tasks": 0,
+      "format_recovery_successes": 0,
+      "format_recovery_rate": null,
+      "target_order_inspection_rate": 0.9
+    }
+  }
+}

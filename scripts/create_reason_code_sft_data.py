@@ -12,16 +12,24 @@ sys.path.insert(0, str(ROOT / "src"))
 from toolrl.environment import REASON_CODE_SCORING_PROTOCOL
 from toolrl.expert import repair_training_row, replay_expert, training_row
 from toolrl.io import load_tasks, write_jsonl
-from toolrl.prompts import REASON_CODE_INPUT_CONTRACT
+from toolrl.observable_search import (
+    add_observable_order_search,
+    audit_observable_order_search,
+)
+from toolrl.prompts import (
+    OBSERVABLE_REASON_CODE_INPUT_CONTRACT,
+    REASON_CODE_INPUT_CONTRACT,
+    REASON_CODE_INPUT_CONTRACTS,
+)
 from toolrl.reason_codes import strict_reason_code_task
 
 
-def _lookup_training_row(task) -> dict:
+def _lookup_training_row(task, input_contract: str) -> dict:
     row = training_row(
         task,
         reward_mode="shaped",
         scoring_protocol=REASON_CODE_SCORING_PROTOCOL,
-        input_contract=REASON_CODE_INPUT_CONTRACT,
+        input_contract=input_contract,
     )
     row["task_id"] = f"{task.task_id}-lookup"
     row["messages"] = row["messages"][:3]
@@ -29,15 +37,27 @@ def _lookup_training_row(task) -> dict:
     return row
 
 
-def _prepare(source: Path, output_dir: Path, split: str) -> dict[str, object]:
+def _prepare(
+    source: Path,
+    output_dir: Path,
+    split: str,
+    *,
+    input_contract: str,
+    observable_order_search: bool,
+) -> dict[str, object]:
     source_tasks = load_tasks(source)
     tasks = [strict_reason_code_task(task) for task in source_tasks]
+    if observable_order_search:
+        tasks = [add_observable_order_search(task) for task in tasks]
+        search_reports = [audit_observable_order_search(task) for task in tasks]
+    else:
+        search_reports = []
     reports = [
         replay_expert(
             task,
             reward_mode="shaped",
             scoring_protocol=REASON_CODE_SCORING_PROTOCOL,
-            input_contract=REASON_CODE_INPUT_CONTRACT,
+            input_contract=input_contract,
         )
         for task in tasks
     ]
@@ -49,7 +69,7 @@ def _prepare(source: Path, output_dir: Path, split: str) -> dict[str, object]:
             task,
             reward_mode="shaped",
             scoring_protocol=REASON_CODE_SCORING_PROTOCOL,
-            input_contract=REASON_CODE_INPUT_CONTRACT,
+            input_contract=input_contract,
         )
         for task in tasks
     ]
@@ -57,7 +77,7 @@ def _prepare(source: Path, output_dir: Path, split: str) -> dict[str, object]:
         repair_training_row(
             task,
             scoring_protocol=REASON_CODE_SCORING_PROTOCOL,
-            input_contract=REASON_CODE_INPUT_CONTRACT,
+            input_contract=input_contract,
         )
         for task in tasks
     ]
@@ -72,7 +92,7 @@ def _prepare(source: Path, output_dir: Path, split: str) -> dict[str, object]:
         "repairs": repairs,
     }
     if split == "train":
-        lookup = [_lookup_training_row(task) for task in tasks]
+        lookup = [_lookup_training_row(task, input_contract) for task in tasks]
         outputs.update(
             {
                 "lookup": output_dir / "sft_lookup_train.jsonl",
@@ -90,6 +110,10 @@ def _prepare(source: Path, output_dir: Path, split: str) -> dict[str, object]:
         "normal_views": len(normal),
         "repair_views": len(repairs),
         "lookup_views": len(rows.get("lookup", [])),
+        "observable_search_tasks": len(search_reports),
+        "observable_search_inspections": sum(
+            report["inspections"] for report in search_reports
+        ),
         "total_training_views": (
             len(normal) + len(repairs) + len(rows.get("lookup", []))
             if split == "train"
@@ -122,21 +146,51 @@ def main() -> int:
         default=ROOT / "data/reason-code-sft-v1",
     )
     parser.add_argument(
+        "--input-contract",
+        choices=REASON_CODE_INPUT_CONTRACTS,
+        default=REASON_CODE_INPUT_CONTRACT,
+    )
+    parser.add_argument(
+        "--observable-order-search",
+        action="store_true",
+        help="Replace target-ID oracle demonstrations with visible candidate inspection.",
+    )
+    parser.add_argument(
         "--summary",
         type=Path,
         default=ROOT / "artifacts/reason-code-sft-v1-training-audit.summary.json",
     )
     args = parser.parse_args()
+    if args.observable_order_search != (
+        args.input_contract == OBSERVABLE_REASON_CODE_INPUT_CONTRACT
+    ):
+        raise ValueError(
+            "--observable-order-search must be used exactly with "
+            "--input-contract reason-code-v2"
+        )
     args.output_dir.mkdir(parents=True, exist_ok=True)
     splits = {
-        "train": _prepare(args.train_source, args.output_dir, "train"),
-        "validation": _prepare(args.validation_source, args.output_dir, "validation"),
+        "train": _prepare(
+            args.train_source,
+            args.output_dir,
+            "train",
+            input_contract=args.input_contract,
+            observable_order_search=args.observable_order_search,
+        ),
+        "validation": _prepare(
+            args.validation_source,
+            args.output_dir,
+            "validation",
+            input_contract=args.input_contract,
+            observable_order_search=args.observable_order_search,
+        ),
     }
     summary = {
         "status": "audited-before-sft-training",
         "output_dir": str(args.output_dir),
         "scoring_protocol": REASON_CODE_SCORING_PROTOCOL,
-        "input_contract": REASON_CODE_INPUT_CONTRACT,
+        "input_contract": args.input_contract,
+        "observable_order_search": args.observable_order_search,
         "prompt_contract": (
             "strict-v3 system rules expose the required reason_code enum and forbid retrying "
             "request_return after return_window_closed"

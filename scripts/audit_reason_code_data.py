@@ -9,7 +9,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from toolrl.io import read_jsonl
-from toolrl.prompts import REASON_CODE_INPUT_CONTRACT
+from toolrl.prompts import (
+    OBSERVABLE_REASON_CODE_INPUT_CONTRACT,
+    REASON_CODE_INPUT_CONTRACTS,
+)
 
 ALLOWED_CODES = {
     "shipped_order_cannot_cancel",
@@ -21,7 +24,7 @@ ESCALATION_FAMILIES = {
 }
 
 
-def _audit_rows(path: Path) -> dict[str, int]:
+def _audit_rows(path: Path, input_contract: str) -> dict[str, int]:
     rows = read_jsonl(path)
     failures: list[str] = []
     prompt_rows = 0
@@ -33,10 +36,15 @@ def _audit_rows(path: Path) -> dict[str, int]:
             failures.append(f"{task_id}:missing_messages")
             continue
         system = messages[0].get("content", "") if isinstance(messages[0], dict) else ""
-        if REASON_CODE_INPUT_CONTRACT not in system and "reason_code" not in system:
+        if "reason_code" not in system:
             failures.append(f"{task_id}:missing_reason_code_prompt")
         else:
             prompt_rows += 1
+        if (
+            input_contract == OBSERVABLE_REASON_CODE_INPUT_CONTRACT
+            and "Never infer an order ID" not in system
+        ):
+            failures.append(f"{task_id}:missing_observable_order_search_prompt")
         family = str(row.get("family", ""))
         expected = ESCALATION_FAMILIES.get(family)
         for message in messages:
@@ -63,12 +71,19 @@ def _audit_rows(path: Path) -> dict[str, int]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Audit reason-code-v1 SFT rows without model dependencies")
+    parser = argparse.ArgumentParser(
+        description="Audit reason-code SFT rows without model dependencies"
+    )
     parser.add_argument("--data", type=Path, nargs="+", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--input-contract",
+        choices=REASON_CODE_INPUT_CONTRACTS,
+        default=REASON_CODE_INPUT_CONTRACTS[0],
+    )
     args = parser.parse_args()
-    reports = {str(path): _audit_rows(path) for path in args.data}
-    summary = {"input_contract": REASON_CODE_INPUT_CONTRACT, "files": reports}
+    reports = {str(path): _audit_rows(path, args.input_contract) for path in args.data}
+    summary = {"input_contract": args.input_contract, "files": reports}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2))

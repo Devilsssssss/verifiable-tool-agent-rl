@@ -4,7 +4,11 @@ import inspect
 import json
 from typing import Any
 
-from toolrl.environment import REASON_CODE_SCORING_PROTOCOL, RetailToolEnvironment
+from toolrl.environment import (
+    REASON_CODE_SCORING_PROTOCOL,
+    ReasonCodeRetailToolEnvironment,
+    RetailToolEnvironment,
+)
 from toolrl.generator import generate_tasks
 from toolrl.prompts import REASON_CODE_INPUT_CONTRACT
 from toolrl.rollout import environment_tools, run_episode
@@ -76,6 +80,15 @@ def test_strict_v3_scoring_does_not_change_legacy_tool_schema() -> None:
     )
 
     assert inspect.signature(escalate).parameters["reason_code"].default is None
+
+
+def test_reason_code_environment_exposes_required_schema() -> None:
+    base = inspect.signature(RetailToolEnvironment.escalate_to_human)
+    strict = inspect.signature(ReasonCodeRetailToolEnvironment.escalate_to_human)
+
+    assert base.parameters["reason_code"].default is None
+    assert strict.parameters["reason_code"].default is inspect.Parameter.empty
+    assert "return_window_expired" in str(strict.parameters["reason_code"].annotation)
 
 
 def test_trl_style_reflection_is_safe_before_environment_reset() -> None:

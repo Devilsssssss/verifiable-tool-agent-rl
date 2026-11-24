@@ -10,10 +10,12 @@
 | return-v11 | 退货年龄分布干预是否稳定泛化 | seed-sensitive，旧确认集回归；不作为 RL 证据 | `docs/return_v11_results.md` |
 | return-boundary-v1 | 退货临界天数是否是主要失败来源 | holdout 提升不稳定，位置 2 和目标检查仍失败 | `docs/return_boundary_training_protocol.md`、`docs/return_boundary_v1_results.md` |
 | final GRPO protocol | 在修正奖励和全新 holdout 后是否仍能观察 RL 增益 | seed45 持平、seed46 回归；目标检查/合规门槛未过，RL 增益未证实；失败主因是理由码契约未显式可观测 | `docs/grpo_final_protocol.md`、`docs/grpo_failure_analysis.md`、`artifacts/grpo-final-v1-failure-analysis.summary.json` |
+| reason-code-grpo-v1 SFT gate | 显式理由码契约能否先建立可进入 RL 的 SFT baseline | 新冻结 120 条确认集上 seed45/46 为 73/120、76/120；两份 rollout 均重放一致；位置 2/过期退货仍明显失败，GRPO 按协议未启动 | `docs/reason_code_grpo_v1_protocol.md` |
+| observable-reason-code-v2 | 训练标签是否显式示范可见候选订单搜索，而非偷看目标 ID | seed45 已完成且 manifest 中四份数据哈希与冻结审计一致；seed46 尚未训练，确认集评测待两 seed 完成后执行，暂无性能结论 | `docs/observable_reason_code_v2_protocol.md` |
 
 ## 当前状态
 
-已授权的监督诊断、边界对照和最终 GRPO 对照均已完成。最终 GRPO 在全新 holdout 上未超过匹配 SFT，两个 seed 的目标检查/政策合规门槛也未通过，因此按协议收尾为“RL 增益未证实”。不要用专家演示、旧确认集或评分器修订替代模型结果。
+已完成历史监督诊断、边界对照和最终 GRPO 对照；后续 reason-code-grpo-v1 双 seed SFT 在新冻结 holdout 上也未达到进入 GRPO 的预注册门槛，因此该版 GRPO 没有启动。两组 120 条 rollout 均已独立重放，逐任务配对与真实订单位置分层也已完成。当前结论仍是“RL 增益未证实”。该 holdout 已用于失败分析，不能再用于选择模型或调参；如继续迭代，必须另冻确认集。不要用专家演示、旧确认集或评分器修订替代模型结果。
 
 ## 面试讲法
 
@@ -25,4 +27,6 @@
 - `scripts/` 中的生成、训练、评测、重放和审计脚本按实验版本保留；历史脚本仍对应协议或已提交摘要，不作为当前未完成任务。
 - `artifacts/` 只保留小型审计和聚合摘要；模型权重、逐条轨迹和生成数据由 `.gitignore` 排除。
 - 已完成的边界对照不会被删除或改写成成功结果；后续实验必须新建协议和独立确认集。
-- reason-code-v1 SFT 修复的协议、预算、审计摘要和决策门槛见 `reason_code_sft_protocol.md`；双 seed 训练和确认集评测已完成（91/120、112/120），seed45 未过门槛，因此不进入新的 GRPO。
+- reason-code-v1 SFT 修复的协议和旧确认集结果见 `reason_code_sft_protocol.md`；在另一份新冻结 holdout 上的预注册基线门槛与阻断结论见 `reason_code_grpo_v1_protocol.md`。
+- observable-reason-code-v2 是针对“标签依赖隐藏目标 ID”的新监督对照；在 seed 评测完成前，不把数据审计通过写成模型收益。
+- 云端断连后的核验流程见 server_recovery_runbook.md；从 Python 工程到 SFT/GRPO 的学习与面试讲法见 learning_and_interview_runbook.md。
