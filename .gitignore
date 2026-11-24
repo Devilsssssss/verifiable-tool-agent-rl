@@ -10,6 +10,7 @@ artifacts/*
 !artifacts/.gitkeep
 !artifacts/*.md
 !artifacts/*summary.json
+!artifacts/observable-reason-code-v2-seed*-training_manifest.json
 
 data/generated/
 data/diverse/

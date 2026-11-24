@@ -1,0 +1,45 @@
+{
+  "stage": "sft",
+  "base_model": "/data/qianketong/projects/verifiable-tool-agent-rl/models/Qwen3-1.7B",
+  "train_samples": 900,
+  "primary_train_samples": 300,
+  "extra_train_samples": 600,
+  "validation_samples": 120,
+  "primary_validation_samples": 60,
+  "extra_validation_samples": 60,
+  "epochs": 1.0,
+  "learning_rate": 0.0002,
+  "max_length": 4096,
+  "seed": 45,
+  "assistant_only_loss": true,
+  "completion_only_loss": true,
+  "loss_type": "nll",
+  "repair_prefix_supervised": false,
+  "input_format": "canonical-v4",
+  "input_contract": "reason-code-v2",
+  "batch_size": 1,
+  "gradient_accumulation": 8,
+  "optimizer_steps": 113,
+  "train_metrics": {
+    "train_runtime": 1512.4392,
+    "train_samples_per_second": 0.595,
+    "train_steps_per_second": 0.075,
+    "total_flos": 1.947203873801011e+16,
+    "train_loss": 0.02923408903831109,
+    "epoch": 1.0
+  },
+  "dataset_sha256": {
+    "data/observable-reason-code-v2/sft_train.jsonl": "b7103258fce70b8b41b35f6f51e4720ede91534b81132ca47d1baac2c1f99429",
+    "data/observable-reason-code-v2/sft_repair_lookup_train.jsonl": "9863df490f03c94b2a17a2d77d0eab911eac47146d90541d452c89324d90a0dd",
+    "data/observable-reason-code-v2/sft_validation.jsonl": "f098e7780ea49bfdda9d2995a3544fa73bf93684e97e4f7609dcc9c8f5008842",
+    "data/observable-reason-code-v2/sft_repair_validation.jsonl": "d5fbe92bd28f40a5c7add2038949a01c795d442cfcd592f917ac1afe057d9cf5"
+  },
+  "libraries": {
+    "torch": "2.5.1",
+    "transformers": "5.2.0",
+    "trl": "1.14.2",
+    "datasets": "5.1.0",
+    "peft": "0.21.2",
+    "pyarrow": "25.0.1"
+  }
+}

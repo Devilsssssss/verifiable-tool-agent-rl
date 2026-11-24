@@ -12,7 +12,7 @@
 
 - 已完成：有状态零售环境、10 个工具、5 类业务任务、专家轨迹与环境审计，以及 SFT/GRPO 多轮对照。
 - 已确认：此前双 seed GRPO 未超过匹配 SFT，也没有通过目标检查与策略合规门槛；位置平衡和边界训练尚未建立跨 seed 稳定的改进。
-- 正在探索：`observable-reason-code-v2` 将监督目标改为按可见候选顺序检查订单。900 个训练视图的真实 mask 审计通过；云端 seed45 训练已完成，manifest 中四份训练/验证数据哈希与冻结数据一致。seed46 尚未训练，两个 seed 的冻结确认集评测都未完成，因此暂时没有 v2 性能结论，也没有启动新一轮 GRPO。详见 [v2 协议](docs/observable_reason_code_v2_protocol.md)。
+- 已完成 `observable-reason-code-v2` 监督对照：训练标签显式示范按可见候选顺序检查订单。双 seed 均完成 900 个训练视图、1 epoch、113 次更新，manifest 的四份数据哈希与冻结审计一致。新冻结确认集上 seed45/46 严格成功为 `67/120`、`80/120`，目标订单检查为 `117/120`、`120/120`，策略合规为 `70/120`、`83/120`；两份轨迹均 `120/120` 重放一致。任一 seed 都未达到预注册门槛，因此该路线按协议停止，不启动 GRPO。详见 [v2 协议](docs/observable_reason_code_v2_protocol.md)。
 
 对外快速入口：[一页项目说明](docs/project_brief.md)；实验路线与决策记录见[实验索引](docs/experiment_index.md)。
 

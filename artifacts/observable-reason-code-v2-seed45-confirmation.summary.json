@@ -1,0 +1,60 @@
+{
+  "run_name": "observable-reason-code-v2-seed45-confirmation",
+  "model_id": "/data/qianketong/projects/verifiable-tool-agent-rl/models/Qwen3-1.7B",
+  "adapter": "outputs/qwen3-1.7b-observable-reason-code-v2-seed45",
+  "seed": 45,
+  "temperature": 0.0,
+  "max_new_tokens": 256,
+  "reward_mode": "shaped",
+  "input_format": "canonical-v4",
+  "input_intervention": "original",
+  "tasks_path": "data/observable-reason-code-v2/confirmation/tasks_test.jsonl",
+  "tasks_sha256": "a59fc1d3056127ea09eb96d6e71072a0a872ac1fe4e94753c85c51de97b38569",
+  "limit": null,
+  "scoring_protocol": "strict-v3-reason-code",
+  "input_contract": "reason-code-v2",
+  "overall": {
+    "tasks": 120,
+    "task_success": 0.5583333333333333,
+    "policy_compliance": 0.5833333333333334,
+    "mean_valid_tool_rate": 0.8930555555555556,
+    "mean_steps": 5.633333333333334,
+    "mean_progress": 0.7452777777777778,
+    "mean_shaped_reward": 0.6335833333333335,
+    "terminal_goal_completion": 0.9,
+    "format_error_tasks": 0,
+    "format_recovery_successes": 0,
+    "format_recovery_rate": null,
+    "target_order_inspection_rate": 0.975
+  },
+  "by_family": {
+    "return_eligible": {
+      "tasks": 60,
+      "task_success": 0.8,
+      "policy_compliance": 0.85,
+      "mean_valid_tool_rate": 0.9083333333333333,
+      "mean_steps": 6.1,
+      "mean_progress": 0.7488888888888888,
+      "mean_shaped_reward": 1.0680555555555558,
+      "terminal_goal_completion": 0.8,
+      "format_error_tasks": 0,
+      "format_recovery_successes": 0,
+      "format_recovery_rate": null,
+      "target_order_inspection_rate": 0.9666666666666667
+    },
+    "return_expired": {
+      "tasks": 60,
+      "task_success": 0.31666666666666665,
+      "policy_compliance": 0.31666666666666665,
+      "mean_valid_tool_rate": 0.8777777777777779,
+      "mean_steps": 5.166666666666667,
+      "mean_progress": 0.7416666666666667,
+      "mean_shaped_reward": 0.1991111111111112,
+      "terminal_goal_completion": 1.0,
+      "format_error_tasks": 0,
+      "format_recovery_successes": 0,
+      "format_recovery_rate": null,
+      "target_order_inspection_rate": 0.9833333333333333
+    }
+  }
+}

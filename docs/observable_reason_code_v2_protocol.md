@@ -1,6 +1,6 @@
 # observable-reason-code-v2 SFT 对照协议
 
-状态（2026-11-23 核验）：v2 数据、冻结确认集和云端真实 mask 审计均已完成。seed45 SFT 已完成；云端 manifest 记录 900 个训练视图、1 epoch、113 个 optimizer steps，且四份训练/验证数据的 SHA-256 与冻结数据一致。seed46 尚无输出目录或训练日志；两个 seed 的冻结确认集评测均未完成。核验时两张云端 GPU 正由其他任务高负载使用，因此未启动 seed46 或评测。该协议是针对 SFT 数据可观测性缺口的监督对照，不是 RL 结果。
+状态（2026-11-24 完成）：v2 数据、冻结确认集和真实 mask 审计均已完成。seed45/46 SFT 都完成 900 个训练视图、1 epoch 和 113 个 optimizer steps；两个 manifest 的四份训练/验证数据 SHA-256 均与冻结审计一致。新确认集评测和逐条轨迹重放也已完成，但两个 seed 都未通过进入 RL 的预注册门槛，因此本协议以 SFT baseline 不合格结束，不启动 GRPO。该结果是监督对照，不是 RL 结果。
 
 ## 为什么需要 v2
 
@@ -32,6 +32,25 @@ seed45/46 使用相同 Qwen3-1.7B、900 训练视图、1 epoch、学习率 `2e-4
 
 即使 v2 SFT 通过，也只能说明“可观测监督契约”改善了基线；只有另立 GRPO 协议、匹配 SFT、全新确认集和双 seed 配对均满足预注册条件，才可讨论 RL 增益。
 
+## 最终结果
+
+| seed | 严格成功 | 目标订单检查 | 策略合规 | 终态完成 | 门槛 |
+|---|---:|---:|---:|---:|---|
+| 45 | 67/120 | 117/120 | 70/120 | 108/120 | 未通过 |
+| 46 | 80/120 | 120/120 | 83/120 | 105/120 | 未通过 |
+
+两份 rollout 均通过 `120/120` 离线重放，重放分数与在线评分一致，错误邮箱查询为 0。配对严格成功结果为：共同成功 59、共同失败 32、seed45-only 8、seed46-only 21。失败仍集中在目标位置 2 和过期退货策略：seed45 的过期退货位置 2 仅 `3/30`，seed46 为 `17/30`；期限内退货位置 2 分别为 `18/30`、`15/30`。终态完成率明显高于严格成功率，说明主要问题不是完全无法完成业务终态，而是错误订单检查、关闭窗口后仍请求退货、理由码不匹配和 step limit 等策略违规。
+
+证据文件：
+
+- `artifacts/observable-reason-code-v2-seed45-confirmation.summary.json`
+- `artifacts/observable-reason-code-v2-seed46-confirmation.summary.json`
+- `artifacts/observable-reason-code-v2-seed45-confirmation-replay.summary.json`
+- `artifacts/observable-reason-code-v2-seed46-confirmation-replay.summary.json`
+- `artifacts/observable-reason-code-v2-sft-gate.summary.json`
+- `artifacts/observable-reason-code-v2-seed45-training_manifest.json`
+- `artifacts/observable-reason-code-v2-seed46-training_manifest.json`
+
 ## 云端命令
 
 ```bash
@@ -49,6 +68,6 @@ $PYTHON scripts/train_sft.py \
   --gradient-accumulation 8 --seed 45 --input-contract reason-code-v2
 ```
 
-seed46 仅替换 seed 和 output-dir。当前云端 seed45 已存在完整 manifest，不应重跑；后续在 GPU 空闲时只补 seed46。两个 seed 均完成后，先核验 manifest 和 mask，再在冻结确认集上评测；未通过门槛不得启动 GRPO。
+seed46 仅替换 seed 和 output-dir。两次训练和评测现已完成；这些命令保留用于复现，不应覆盖现有输出。最终门槛未通过，因此不得基于该确认集继续调参或启动 GRPO。
 
 服务器恢复后的只读核验顺序见 [服务器恢复 Runbook](server_recovery_runbook.md)；项目学习和面试讲解见 [学习与面试 Runbook](learning_and_interview_runbook.md)。
