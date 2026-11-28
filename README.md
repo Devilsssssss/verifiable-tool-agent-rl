@@ -84,7 +84,10 @@ Early GRPO runs showed `29/30` steps with zero within-group reward variance and 
 | **Seed 45** | `61/120 → 92/120` (**+25.8 pp**) | `50.0% → 53.3%` | `51.7% → 100.0%` | `111 → 120/120` | **+31 / -0** | **`[+18.3, +33.3] pp`** | `25/25` | 120/120 |
 | **Seed 46** | `68/120 → 91/120` (**+19.2 pp**) | `51.7% → 51.7%` | `61.7% → 100.0%` | `119 → 120/120` | **+25 / -2** | **`[+11.7, +26.7] pp`** | `25/25` | 120/120 |
 
-> **Evidence & Scope**: All evaluation summaries, 120/120 SQLite replay audits, paired bootstrap comparisons, and training manifests (`lora_weight_delta_l2 = 0.086 / 0.064`) are tracked in `artifacts/grpo-sparse-v2-*.summary.json`. Gains are established on this synthetic retail return-policy holdout (`strict-v3` / `reason-code-v2`) with `Qwen3-1.7B + LoRA`; `return_eligible` position-2 remains the next headroom toward the `DeepSeek-V3.2` `120/120` ceiling.
+> **Scope & Limitations**:
+> - **Asymmetric Gain Attribution**: Within 25 GRPO steps (100 prompts), gains come primarily from solving the 4-step `return_expired` branch (`51.7%/61.7% → 100%`) and lifting `target_order_inspection` to `120/120` on both seeds. On `return_eligible` (`53.3%/51.7%`), target inspection is already `100%` (`60/60`), showing the remaining bottleneck is post-inspection multi-step write execution (`request_return → issue_refund`) under limited RL budget rather than order lookup.
+> - **Controlled Diagnostic Testbed**: This repository is a controlled, reproducible micro-lab (`Qwen3-1.7B + LoRA`, 10 SQLite tools) for post-training diagnostics—not an open-world SOTA claim.
+> - **Single-Turn User Intent + Multi-Turn Tool Loop**: Episodes execute multi-turn tool calls from a single user request without a user simulator (distinct from full-duplex user-simulator benchmarks such as $\tau$-bench), which also explains `DeepSeek-V3.2`'s 2 clarification-stop misses on `strict-v2`. All summaries, 120/120 SQLite replays, and manifests (`lora_weight_delta_l2 = 0.086 / 0.064`) are tracked in `artifacts/grpo-sparse-v2-*.summary.json`.
 
 ---
 
