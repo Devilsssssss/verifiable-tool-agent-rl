@@ -41,6 +41,11 @@ flowchart LR
 
 ## 强模型上限基线与订单位置泛化
 
+> **术语速览**：
+> - **`pos1` / `pos2`**：目标订单在 `list_orders` 返回列表中的排位（用于检验模型是真查单还是“总选第一项”捷径）。
+> - **`strict-v2` vs `strict-v3`**：`strict-v2` 联合校验数据库终态 + 零违规 + 目标单检查；`strict-v3`（配合 `reason-code-v2` 契约）额外强制校验人工升级的机器理由码（`reason_code`）枚举与可观测顺序查单。
+> - **`SFT v8` vs `SFT v10`**：等预算 `Qwen3-1.7B` LoRA SFT，分别在仅位置 1（`v8`）与 50/50 位置平衡（`v10`）轨迹上训练。
+
 为给小模型（`Qwen3-1.7B`）分数提供参照锚点并验证环境与严格评分器本身无解难题，我们在完全相同的冻结 120 题确认集上跑了零样本 **`DeepSeek-V3.2`**（`scripts/evaluate_api.py`，原始自然语言 prompt、无任何字段辅助、`temperature=0`），并全部通过 `scripts/audit_rollouts.py` `120/120` 离线重放核验。
 
 <p align="center">
@@ -70,7 +75,9 @@ flowchart LR
 
 1. **零方差根因（SFT 训练集过拟合）**：24×4 组内探针实测显示，SFT 权重在自身训练集上准确率高达 `91.7%`，**`19/24` 组是 `4/4` 全 1 塌缩**（`all_zero_groups = 0`，仅 `5/24` 组有成败分叉）。切换到**三方实体隔离的 240 题独立 RL 题池**后，准确率落入 `51.0%` 最大方差区，成败分叉组直接翻了 **3 倍**（`5/24 → 15/24`，3 个核心难题分层达 `14/18 = 77.8%`）。
 2. **单题更新模式塌缩与密集奖励风险规避**：首轮 45 步使用 `grad_accum=4, num_generations=4` 时，每步优化仅含 **1 道题**（`45/240 = 0.1875` epoch），导致 `GRPO-45` 模式塌缩成“一律升级”（`return_eligible: 0%`、`return_expired: 100%`）；而 `GRPO-46` 在 `state_shaped` 下利用“查单后躺平拿 `+0.75` 分”的漏洞刷高合规率（`66.7% → 79.2%`），严格成功率反而跌至 `35/120`。
-3. **对症修复 → 双 Seed 全盲测稳定正增益**：改为 **每步 4 题混合累积（`grad_accum=16`）+ 纯 `sparse` 严格奖励 + `beta=0.04, lr=5e-6`** 后，双 seed 均实现 **`25/25`（100%）活跃梯度更新步**，并在**全新实体隔离 120 题盲测确认集（`confirmation_v2`）**上全部取得统计显著提升（全部经 `120/120` SQLite 离线重放核验）：
+3. **对症修复 → 双 Seed 全盲测稳定正增益**：改为 **每步 4 题混合累积（`grad_accum=16`）+ 纯 `sparse` 严格奖励 + `beta=0.04, lr=5e-6`** 后，双 seed 均实现 **`25/25`（100%）活跃梯度更新步**，并在**全新实体隔离 120 题盲测确认集（`confirmation_v2`）**上全部取得统计显著提升（全部经 `120/120` SQLite 离线重放核验）。
+
+> **口径说明（为什么同一对 SFT 权重在表 1 是 `67/80`、在表 2 是 `61/68`，以及 GRPO 为何聚焦退货任务）**：`v10` 在其余 3 类业务族（`cancel_processing`、`cancel_shipped`、`exchange_cheaper`）上已达 `24/24`（100%），剩余失败全部集中在 `return_eligible` / `return_expired`（各 60 题）。表 1（`observable-reason-code-v2`，seed `20261113`，临界天数 `1/29/30` 与 `31/32/60`）和表 2（`confirmation_v2`，seed `20261129`，独立 `@blind2.test` 实体，常规 `12/45` 天）是两份完全独立的 120 题冻结退货集。
 
 | 随机种子（`confirmation_v2`, n=120, `strict-v3`） | 严格成功（`SFT → GRPO`） | `return_eligible` | `return_expired` | 目标单检查 | 配对 Gain / Loss | 95% 配对 Bootstrap 区间 | 活跃步数 | 离线重放 |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -94,21 +101,46 @@ python -m pytest
 python -m ruff check src scripts tests
 ```
 
+<details>
+<summary><b>查看一条真实任务与严格评分输出示例（<code>python scripts/demo.py --family return_eligible</code>）</b></summary>
+
+```text
+Policy: scripted expert (environment demonstration; not model evaluation)
+Request: I am train.0003@example.test. Return the delivered Cedar Headphones 0003 and refund it.
+1. lookup_user({"email": "train.0003@example.test"}) -> OK
+2. list_orders({"user_id": 10003}) -> OK
+3. get_order({"order_id": 20030}) -> OK
+4. request_return({"order_id": 20030, "product_id": 30030, "quantity": 2}) -> OK
+5. issue_refund({"order_id": 20030, "amount_cents": 25800, "payment_method": "visa_ending_4242"}) -> OK
+{
+  "success": true,
+  "terminal_goal_satisfied": true,
+  "format_recovery_success": false,
+  "steps": 5
+}
+```
+
+</details>
+
 ### 评测任意 OpenAI 兼容 API 模型（零额外依赖）
 
-`scripts/evaluate_api.py` 仅使用 Python 标准库（`urllib.request` + `inspect`），直接复用 `run_episode` 与 `scripts/audit_rollouts.py`：
+`scripts/evaluate_api.py` 仅使用 Python 标准库（`urllib.request` + `inspect`），从环境变量 `SILICONFLOW_BASE_URL` 与 `SILICONFLOW_API_KEY` 读取配置（可指向任意 OpenAI 兼容 `/v1` 接口），并直接接入 `scripts/audit_rollouts.py` 重放核验：
 
 ```bash
+# 先在本地生成测试任务 JSONL（原始任务文件默认不入库）
+python scripts/generate_tasks.py
+
+export SILICONFLOW_BASE_URL="https://api.siliconflow.cn/v1"   # 可替换为任意 OpenAI 兼容 /v1 地址
 export SILICONFLOW_API_KEY="your-key"
 python scripts/evaluate_api.py \
   --model-id deepseek-ai/DeepSeek-V3.2 \
-  --tasks artifacts/position-v10-confirmation-tasks.jsonl \
+  --tasks data/generated/tasks_test.jsonl \
   --output artifacts/api-run.jsonl --run-name api-run \
-  --limit 120 --workers 8 --temperature 0 --seed 42 \
+  --limit 20 --workers 8 --temperature 0 --seed 42 \
   --scoring-protocol strict-v2-target-inspection --input-contract legacy
 
 python scripts/audit_rollouts.py \
-  --tasks artifacts/position-v10-confirmation-tasks.jsonl \
+  --tasks data/generated/tasks_test.jsonl \
   --rollouts artifacts/api-run.jsonl \
   --output artifacts/api-run-replay.summary.json
 ```

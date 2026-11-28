@@ -41,6 +41,11 @@ flowchart LR
 
 ## Benchmark Anchors & Order-Position Generalization
 
+> **Key Terms**:
+> - **`pos1` / `pos2`**: Position of the target order in `list_orders` (probes whether the agent actually inspects items or blindly picks the first order).
+> - **`strict-v2` vs `strict-v3`**: `strict-v2` requires exact DB terminal state + zero violations + target order inspection; `strict-v3` (`reason-code-v2` contract) additionally enforces exact machine-readable `reason_code` enums on escalation and observable candidate-order search.
+> - **`SFT v8` vs `SFT v10`**: Equal-budget `Qwen3-1.7B` LoRA SFT trained on pos1-only (`v8`) vs. 50/50 position-balanced (`v10`) trajectories.
+
 To anchor small-model (`Qwen3-1.7B`) scores and prove the environment and strict verifiers are cleanly solvable without prompt crutches, we evaluated zero-shot **`DeepSeek-V3.2`** (`scripts/evaluate_api.py`, original prompt, `temperature=0`) on both frozen 120-task confirmation sets and verified every trajectory with `scripts/audit_rollouts.py` (`120/120` exact replay match).
 
 <p align="center">
@@ -70,7 +75,9 @@ Early GRPO runs showed `29/30` steps with zero within-group reward variance and 
 
 1. **Zero-Variance Root Cause (SFT Train-Split Memorization)**: Our 24×4 group probe revealed `91.7%` accuracy and **`19/24` all-1 identical groups** on SFT's own training split (`all_zero_groups = 0`, only `5/24` mixed groups). Moving to a **disjoint 240-task RL pool** shifted accuracy to the `51.0%` maximum-variance sweet spot and tripled mixed-outcome groups (`5/24 → 15/24`, and `14/18 = 77.8%` on the 3 hard strata).
 2. **Single-Prompt Mode Collapse & Dense-Reward Abstention**: Running 45 steps with `grad_accum=4, num_generations=4` updated on only **1 prompt per optimizer step**, causing `GRPO-45` to collapse to *"always escalate"* (`return_eligible: 0%`, `return_expired: 100%`), while `GRPO-46` under `state_shaped` gamed compliance (`66.7% → 79.2%`) by abstaining for `+0.75` partial reward (`49/120 → 35/120`).
-3. **Targeted Fix → Verified Dual-Seed Blind Holdout Gain**: Switching to **4 unique prompts per optimizer step** (`grad_accum=16`) + **pure `sparse` strict-v3 reward** + `beta=0.04, lr=5e-6` achieved **`25/25` (100%) active non-zero reward-std steps** on both seeds and produced clean, statistically significant gains on a **fresh, entity-isolated 120-task blind confirmation set** (`confirmation_v2`, `120/120` SQLite replayed):
+3. **Targeted Fix → Verified Dual-Seed Blind Holdout Gain**: Switching to **4 unique prompts per optimizer step** (`grad_accum=16`) + **pure `sparse` strict-v3 reward** + `beta=0.04, lr=5e-6` achieved **`25/25` (100%) active non-zero reward-std steps** on both seeds and produced clean, statistically significant gains on a **fresh, entity-isolated 120-task blind confirmation set** (`confirmation_v2`, `120/120` SQLite replayed).
+
+> **Why SFT scores differ between Table 1 (`67/80`) and Table 2 (`61/68`), and why GRPO focuses on return families**: Because `v10` already reached `24/24` (100%) on the other three families (`cancel_processing`, `cancel_shipped`, `exchange_cheaper`), all remaining failures live in `return_eligible` / `return_expired` (60 tasks each). Table 1 (`observable-reason-code-v2`, seed `20261113`, boundary delivery ages `1/29/30` & `31/32/60`) and Table 2 (`confirmation_v2`, seed `20261129`, disjoint `@blind2.test` entities, standard `12/45` delivery ages) are two independent frozen 120-task return splits.
 
 | Seed (`confirmation_v2`, n=120, `strict-v3`) | Strict Success (`SFT → GRPO`) | `return_eligible` | `return_expired` | Target Inspection | Paired Gain / Loss | 95% Paired Bootstrap CI | Active Steps | Replay |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -94,21 +101,46 @@ python -m pytest
 python -m ruff check src scripts tests
 ```
 
+<details>
+<summary><b>Sample Episode Output (<code>python scripts/demo.py --family return_eligible</code>)</b></summary>
+
+```text
+Policy: scripted expert (environment demonstration; not model evaluation)
+Request: I am train.0003@example.test. Return the delivered Cedar Headphones 0003 and refund it.
+1. lookup_user({"email": "train.0003@example.test"}) -> OK
+2. list_orders({"user_id": 10003}) -> OK
+3. get_order({"order_id": 20030}) -> OK
+4. request_return({"order_id": 20030, "product_id": 30030, "quantity": 2}) -> OK
+5. issue_refund({"order_id": 20030, "amount_cents": 25800, "payment_method": "visa_ending_4242"}) -> OK
+{
+  "success": true,
+  "terminal_goal_satisfied": true,
+  "format_recovery_success": false,
+  "steps": 5
+}
+```
+
+</details>
+
 ### Benchmark Any OpenAI-Compatible API Model (Zero Extra Dependencies)
 
-`scripts/evaluate_api.py` uses Python stdlib (`urllib.request` + `inspect`) and feeds directly into `run_episode` and `scripts/audit_rollouts.py`:
+`scripts/evaluate_api.py` uses Python stdlib (`urllib.request` + `inspect`), reads `SILICONFLOW_API_KEY` and `SILICONFLOW_BASE_URL` (point to any OpenAI-compatible `/v1` endpoint), and feeds directly into `scripts/audit_rollouts.py`:
 
 ```bash
+# Generate local task JSONLs first (raw task datasets are gitignored)
+python scripts/generate_tasks.py
+
+export SILICONFLOW_BASE_URL="https://api.siliconflow.cn/v1"   # or any OpenAI-compatible /v1 URL
 export SILICONFLOW_API_KEY="your-key"
 python scripts/evaluate_api.py \
   --model-id deepseek-ai/DeepSeek-V3.2 \
-  --tasks artifacts/position-v10-confirmation-tasks.jsonl \
+  --tasks data/generated/tasks_test.jsonl \
   --output artifacts/api-run.jsonl --run-name api-run \
-  --limit 120 --workers 8 --temperature 0 --seed 42 \
+  --limit 20 --workers 8 --temperature 0 --seed 42 \
   --scoring-protocol strict-v2-target-inspection --input-contract legacy
 
 python scripts/audit_rollouts.py \
-  --tasks artifacts/position-v10-confirmation-tasks.jsonl \
+  --tasks data/generated/tasks_test.jsonl \
   --rollouts artifacts/api-run.jsonl \
   --output artifacts/api-run-replay.summary.json
 ```
