@@ -1,6 +1,6 @@
 {
   "run_name": "observable-reason-code-v2-seed46-confirmation",
-  "model_id": "/data/qianketong/projects/verifiable-tool-agent-rl/models/Qwen3-1.7B",
+  "model_id": "models/Qwen3-1.7B",
   "adapter": "outputs/qwen3-1.7b-observable-reason-code-v2-seed46",
   "seed": 46,
   "temperature": 0.0,

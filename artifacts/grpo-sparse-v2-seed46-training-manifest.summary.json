@@ -1,6 +1,6 @@
 {
   "stage": "grpo",
-  "base_model": "/data/qianketong/projects/verifiable-tool-agent-rl/models/Qwen3-1.7B",
+  "base_model": "models/Qwen3-1.7B",
   "sft_adapter": "outputs/qwen3-1.7b-observable-reason-code-v2-seed46",
   "reward_mode": "sparse",
   "scoring_protocol": "strict-v3-reason-code",

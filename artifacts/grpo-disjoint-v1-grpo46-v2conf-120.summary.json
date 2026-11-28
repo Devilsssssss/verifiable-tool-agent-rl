@@ -1,6 +1,6 @@
 {
   "run_name": "grpo-disjoint-v1-grpo46-v2conf-120",
-  "model_id": "/data/qianketong/projects/verifiable-tool-agent-rl/models/Qwen3-1.7B",
+  "model_id": "models/Qwen3-1.7B",
   "adapter": "outputs/grpo-disjoint-v1-seed46",
   "seed": 42,
   "temperature": 0.0,

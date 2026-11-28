@@ -1,6 +1,6 @@
 {
   "stage": "sft",
-  "base_model": "/data/qianketong/projects/verifiable-tool-agent-rl/models/Qwen3-1.7B",
+  "base_model": "models/Qwen3-1.7B",
   "train_samples": 900,
   "primary_train_samples": 300,
   "extra_train_samples": 600,

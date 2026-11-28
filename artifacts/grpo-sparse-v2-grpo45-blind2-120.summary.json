@@ -1,6 +1,6 @@
 {
   "run_name": "grpo-sparse-v2-grpo45-blind2-120",
-  "model_id": "/data/qianketong/projects/verifiable-tool-agent-rl/models/Qwen3-1.7B",
+  "model_id": "models/Qwen3-1.7B",
   "adapter": "outputs/grpo-sparse-v2-seed45",
   "seed": 42,
   "temperature": 0.0,
