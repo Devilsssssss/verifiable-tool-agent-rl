@@ -16,13 +16,12 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 from toolrl.chat_compat import add_response_schema, get_training_chat_template
-from toolrl.environment import ReasonCodeRetailToolEnvironment, RetailToolEnvironment
+from toolrl.environment import environment_class_for_contract
 from toolrl.formatting import INPUT_FORMAT, sort_template_json
 from toolrl.io import read_jsonl
 from toolrl.prompts import (
     INPUT_CONTRACTS,
     LEGACY_INPUT_CONTRACT,
-    REASON_CODE_INPUT_CONTRACTS,
 )
 
 
@@ -31,11 +30,14 @@ def main() -> int:
     parser.add_argument("--model-id", default="Qwen/Qwen3-1.7B")
     parser.add_argument("--sft-adapter", type=Path, required=True)
     parser.add_argument(
-        "--reward-mode", choices=("sparse", "shaped", "strict_shaped"), required=True
+        "--reward-mode", choices=("sparse", "shaped", "strict_shaped", "state_shaped"), required=True
     )
     parser.add_argument("--train", type=Path)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--max-steps", type=int, default=100)
+    parser.add_argument("--beta", type=float, default=0.02)
+    parser.add_argument("--gradient-accumulation", type=int, default=4)
+    parser.add_argument("--train-sampling-strategy")
     parser.add_argument("--learning-rate", type=float, default=1e-5)
     parser.add_argument("--num-generations", type=int, default=4)
     parser.add_argument("--generation-batch-size", type=int, default=4)
@@ -87,14 +89,14 @@ def main() -> int:
         learning_rate=args.learning_rate,
         max_steps=args.max_steps,
         per_device_train_batch_size=1,
-        gradient_accumulation_steps=4,
+        gradient_accumulation_steps=args.gradient_accumulation,
         generation_batch_size=args.generation_batch_size,
         num_generations=args.num_generations,
         max_completion_length=args.max_completion_length,
         max_tool_calling_iterations=8,
         temperature=args.temperature,
         top_p=args.top_p,
-        beta=0.02,
+        beta=args.beta,
         loss_type="dapo",
         scale_rewards="group",
         mask_truncated_completions=True,
@@ -108,18 +110,16 @@ def main() -> int:
         report_to="none",
         seed=args.seed,
         use_vllm=False,
+        **({"train_sampling_strategy": args.train_sampling_strategy} if args.train_sampling_strategy else {}),
     )
     trainer = GRPOTrainer(
         model=model,
         args=config,
         train_dataset=dataset,
         processing_class=tokenizer,
-        environment_factory=(
-            ReasonCodeRetailToolEnvironment
-            if args.input_contract in REASON_CODE_INPUT_CONTRACTS
-            else RetailToolEnvironment
-        ),
+        environment_factory=environment_class_for_contract(args.input_contract),
     )
+    initial_lora = {n: p.detach().cpu().clone() for n, p in model.named_parameters() if "lora_" in n}
     result = trainer.train()
     trainer.save_model(str(args.output_dir))
     trainer.state.save_to_json(str(args.output_dir / "trainer_state.json"))
@@ -153,9 +153,16 @@ def main() -> int:
         },
         "optimizer_steps": trainer.state.global_step,
         "train_metrics": result.metrics,
-        "gradient_accumulation": 4,
+        "gradient_accumulation": args.gradient_accumulation,
         "max_tool_calling_iterations": 8,
-        "beta": 0.02,
+        "beta": args.beta,
+        "train_sampling_strategy": args.train_sampling_strategy,
+        "lora_weight_delta_l2": sum(float((p.detach().cpu() - initial_lora[n]).square().sum()) for n, p in model.named_parameters() if n in initial_lora) ** 0.5,
+        "nonzero_reward_std_steps": sum(float(row.get("reward_std", 0) or 0) > 0 for row in trainer.state.log_history),
+        "total_logged_steps": len(trainer.state.log_history),
+        "mean_reward_std": sum(float(row.get("reward_std", 0) or 0) for row in trainer.state.log_history) / max(1, len(trainer.state.log_history)),
+        "mean_grad_norm": sum(float(row.get("grad_norm", 0) or 0) for row in trainer.state.log_history) / max(1, len(trainer.state.log_history)),
+        "log_history_keys": sorted({key for row in trainer.state.log_history for key in row}),
         "loss_type": "dapo",
         "scale_rewards": "group",
         "mask_truncated_completions": True,

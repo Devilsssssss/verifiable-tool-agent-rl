@@ -1,0 +1,59 @@
+{
+  "scoring_context": "unaided",
+  "input_intervention": "original",
+  "rollouts": "artifacts/grpo-sparse-v2-sft45-blind2-120.jsonl",
+  "tasks": "data/grpo-disjoint-v1/confirmation_v2/tasks_test.jsonl",
+  "scoring_protocol": "strict-v3-reason-code",
+  "replay_verified": 120,
+  "original_scores_unchanged": true,
+  "wrong_email_tasks": 0,
+  "definition": {
+    "task_success": "Strict success: correct terminal state, no violations, and the target order was inspected.",
+    "terminal_goal_completion": "Correct terminal state, independent of prior violations.",
+    "format_recovery_rate": "Correct terminal state with only invalid_tool_call violations, divided by episodes containing invalid_tool_call. Other policy violations remain disqualifying."
+  },
+  "overall": {
+    "tasks": 120,
+    "task_success": 0.5083333333333333,
+    "policy_compliance": 0.825,
+    "mean_valid_tool_rate": 0.9705555555555556,
+    "mean_steps": 5.166666666666667,
+    "mean_progress": 0.8654166666666666,
+    "mean_shaped_reward": 0.779888888888889,
+    "terminal_goal_completion": 0.6833333333333333,
+    "format_error_tasks": 0,
+    "format_recovery_successes": 0,
+    "format_recovery_rate": null,
+    "target_order_inspection_rate": 0.925
+  },
+  "by_family": {
+    "return_eligible": {
+      "tasks": 60,
+      "task_success": 0.5,
+      "policy_compliance": 1.0,
+      "mean_valid_tool_rate": 1.0,
+      "mean_steps": 5.35,
+      "mean_progress": 0.86,
+      "mean_shaped_reward": 0.894,
+      "terminal_goal_completion": 0.5,
+      "format_error_tasks": 0,
+      "format_recovery_successes": 0,
+      "format_recovery_rate": null,
+      "target_order_inspection_rate": 0.85
+    },
+    "return_expired": {
+      "tasks": 60,
+      "task_success": 0.5166666666666667,
+      "policy_compliance": 0.65,
+      "mean_valid_tool_rate": 0.9411111111111111,
+      "mean_steps": 4.983333333333333,
+      "mean_progress": 0.8708333333333333,
+      "mean_shaped_reward": 0.6657777777777779,
+      "terminal_goal_completion": 0.8666666666666667,
+      "format_error_tasks": 0,
+      "format_recovery_successes": 0,
+      "format_recovery_rate": null,
+      "target_order_inspection_rate": 1.0
+    }
+  }
+}

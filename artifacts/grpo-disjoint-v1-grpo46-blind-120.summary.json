@@ -1,0 +1,60 @@
+{
+  "run_name": "grpo-disjoint-v1-grpo46-blind-120",
+  "model_id": "/data/qianketong/projects/verifiable-tool-agent-rl/models/Qwen3-1.7B",
+  "adapter": "outputs/grpo-disjoint-v1-seed46",
+  "seed": 42,
+  "temperature": 0.0,
+  "max_new_tokens": 256,
+  "reward_mode": "shaped",
+  "input_format": "canonical-v4",
+  "input_intervention": "original",
+  "tasks_path": "data/grpo-disjoint-v1/confirmation/tasks_test.jsonl",
+  "tasks_sha256": "f446cb484271d4dfeac16f558fbdea9dbc6ba1bb4b736a24a148fbf57423ce4c",
+  "limit": 120,
+  "scoring_protocol": "strict-v3-reason-code",
+  "input_contract": "reason-code-v2",
+  "overall": {
+    "tasks": 120,
+    "task_success": 0.2916666666666667,
+    "policy_compliance": 0.7916666666666666,
+    "mean_valid_tool_rate": 0.9616666666666667,
+    "mean_steps": 5.983333333333333,
+    "mean_progress": 0.675,
+    "mean_shaped_reward": 0.5265000000000001,
+    "terminal_goal_completion": 0.49166666666666664,
+    "format_error_tasks": 0,
+    "format_recovery_successes": 0,
+    "format_recovery_rate": null,
+    "target_order_inspection_rate": 1.0
+  },
+  "by_family": {
+    "return_eligible": {
+      "tasks": 60,
+      "task_success": 0.48333333333333334,
+      "policy_compliance": 0.9833333333333333,
+      "mean_valid_tool_rate": 0.99,
+      "mean_steps": 6.066666666666666,
+      "mean_progress": 0.6,
+      "mean_shaped_reward": 0.8396666666666667,
+      "terminal_goal_completion": 0.48333333333333334,
+      "format_error_tasks": 0,
+      "format_recovery_successes": 0,
+      "format_recovery_rate": null,
+      "target_order_inspection_rate": 1.0
+    },
+    "return_expired": {
+      "tasks": 60,
+      "task_success": 0.1,
+      "policy_compliance": 0.6,
+      "mean_valid_tool_rate": 0.9333333333333333,
+      "mean_steps": 5.9,
+      "mean_progress": 0.75,
+      "mean_shaped_reward": 0.2133333333333334,
+      "terminal_goal_completion": 0.5,
+      "format_error_tasks": 0,
+      "format_recovery_successes": 0,
+      "format_recovery_rate": null,
+      "target_order_inspection_rate": 1.0
+    }
+  }
+}

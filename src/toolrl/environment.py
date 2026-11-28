@@ -7,10 +7,12 @@ from copy import deepcopy
 from functools import wraps
 from typing import Any, Literal
 
+from .prompts import INPUT_CONTRACTS, LEGACY_INPUT_CONTRACT, REASON_CODE_INPUT_CONTRACTS
+
 SCORING_PROTOCOL = "strict-v2-target-inspection"
 REASON_CODE_SCORING_PROTOCOL = "strict-v3-reason-code"
 SUPPORTED_SCORING_PROTOCOLS = {SCORING_PROTOCOL, REASON_CODE_SCORING_PROTOCOL}
-REWARD_MODES = {"sparse", "shaped", "strict_shaped"}
+REWARD_MODES = {"sparse", "shaped", "strict_shaped", "state_shaped"}
 
 
 def _drop_null_tool_slots(method):
@@ -519,6 +521,8 @@ class RetailToolEnvironment:
                 "sparse": 0.0,
                 "shaped": 0.0,
                 "strict_shaped": 0.0,
+                "state_progress": 0.0,
+                "state_shaped": 0.0,
             }
         success = self._goal_satisfied()
         violations = [step["violation"] for step in self._trace if step["violation"]]
@@ -556,6 +560,8 @@ class RetailToolEnvironment:
             + (0.20 * progress if not success else 0.0)
             - (0.05 if len(self._trace) > self._optimal_steps + 1 else 0.0)
         )
+        state_progress = self._state_progress()
+        state_shaped = (-0.2 if not self._trace else (1.0 if success else 0.0) + (0.35 if terminal_goal else 0.0) + (0.25 if target_order_inspected else 0.0) + (0.20 if compliant else -0.50) + (0.40 * state_progress if not success else 0.0) - 0.05 * max(0, len(self._trace) - (self._optimal_steps + 2)))
         return {
             "success": success,
             "terminal_goal_satisfied": terminal_goal,
@@ -570,7 +576,25 @@ class RetailToolEnvironment:
             "sparse": sparse,
             "shaped": shaped,
             "strict_shaped": strict_shaped,
+            "state_progress": state_progress,
+            "state_shaped": state_shaped,
         }
+
+    def _state_progress(self) -> float:
+        common = [bool(self._observed_user_ids), bool(self._observed_order_ids), self._target_order_inspected()]
+        kind, order_id = self._goal["kind"], int(self._goal["order_id"])
+        if kind == "cancel_refund":
+            order = self._db.execute("SELECT status FROM orders WHERE id = ?", (order_id,)).fetchone()
+            milestones = [bool(order and order["status"] == "cancelled"), self._refund_matches(order_id)]
+        elif kind == "return_refund":
+            returned = self._db.execute("SELECT quantity, status FROM returns WHERE order_id = ? AND product_id = ?", (order_id, self._goal["product_id"])).fetchone()
+            milestones = [bool(returned and returned["quantity"] == self._goal["quantity"] and returned["status"] == "approved"), self._refund_matches(order_id)]
+        elif kind == "exchange_refund":
+            item = self._db.execute("SELECT product_id, quantity FROM order_items WHERE order_id = ?", (order_id,)).fetchone()
+            milestones = [(self._goal["new_product_id"], self._goal["quantity"]) in self._inventory_checks, bool(item and item["product_id"] == self._goal["new_product_id"] and item["quantity"] == self._goal["quantity"]), self._refund_matches(order_id)]
+        else:
+            milestones = [self._terminal_goal_satisfied()]
+        return sum(common + milestones) / (len(common) + len(milestones))
 
     @property
     def state_snapshot(self) -> dict[str, list[dict[str, Any]]]:
@@ -896,3 +920,13 @@ class ReasonCodeRetailToolEnvironment(RetailToolEnvironment):
             A JSON object confirming escalation.
         """
         return super().escalate_to_human(reason, reason_code)
+
+
+def environment_class_for_contract(input_contract: str = LEGACY_INPUT_CONTRACT) -> type[RetailToolEnvironment]:
+    if input_contract not in INPUT_CONTRACTS:
+        raise ValueError(f"unsupported input contract: {input_contract}")
+    return ReasonCodeRetailToolEnvironment if input_contract in REASON_CODE_INPUT_CONTRACTS else RetailToolEnvironment
+
+
+def make_environment(input_contract: str = LEGACY_INPUT_CONTRACT) -> RetailToolEnvironment:
+    return environment_class_for_contract(input_contract)()

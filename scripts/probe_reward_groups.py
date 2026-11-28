@@ -13,10 +13,35 @@ os.environ.setdefault("USE_TF", "0")
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from toolrl.environment import REASON_CODE_SCORING_PROTOCOL, SCORING_PROTOCOL
 from toolrl.io import load_tasks, write_jsonl
 from toolrl.metrics import summarize_reports
+from toolrl.position_shift import target_order_position
+from toolrl.prompts import INPUT_CONTRACTS, LEGACY_INPUT_CONTRACT
 from toolrl.rollout import run_episode
 from toolrl.transformers_policy import TransformersToolPolicy
+
+
+def summarize_group(task, group, reward_modes=("sparse", "shaped", "strict_shaped", "state_shaped")):
+    scores = {mode: [row[mode] for row in group] for mode in reward_modes}
+    trajectories = {tuple((step["tool"], json.dumps(step["arguments"], sort_keys=True)) for step in row["trace"]) for row in group}
+    return {"task_id": task.task_id, "family": task.family, "rewards": scores, "reward_stdev": {mode: statistics.pstdev(values) for mode, values in scores.items()}, "unique_tool_trajectories": len(trajectories), "successes": sum(row["success"] for row in group)}
+
+
+def select_probe_tasks(tasks, limit, families=None):
+    buckets = {}
+    for task in tasks:
+        if task.split.endswith("train") and (not families or task.family in families):
+            buckets.setdefault((task.family, target_order_position(task)), []).append(task)
+    selected = []
+    while buckets and len(selected) < limit:
+        for key in sorted(buckets):
+            selected.append(buckets[key].pop(0))
+            if not buckets[key]:
+                del buckets[key]
+            if len(selected) == limit:
+                break
+    return selected
 
 
 def main() -> int:
@@ -30,11 +55,14 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=101)
     parser.add_argument("--temperature", type=float, default=1.2)
     parser.add_argument("--top-p", type=float, default=0.98)
+    parser.add_argument("--scoring-protocol", choices=(SCORING_PROTOCOL, REASON_CODE_SCORING_PROTOCOL), default=SCORING_PROTOCOL)
+    parser.add_argument("--input-contract", choices=INPUT_CONTRACTS, default=LEGACY_INPUT_CONTRACT)
+    parser.add_argument("--families", nargs="+")
     args = parser.parse_args()
     if args.limit < 1 or args.generations < 2 or args.temperature <= 0:
         raise ValueError("require positive limit/temperature and at least two generations")
-    tasks = load_tasks(args.tasks)[: args.limit]
-    if not tasks or any(task.split != "train" for task in tasks):
+    tasks = select_probe_tasks(load_tasks(args.tasks), args.limit, args.families)
+    if not tasks or any(not task.split.endswith("train") for task in tasks):
         raise ValueError("reward preflight only accepts nonempty training tasks")
 
     import torch
@@ -60,22 +88,12 @@ def main() -> int:
     for task in tasks:
         group = []
         for generation in range(args.generations):
-            record = run_episode(task, policy)
+            record = run_episode(task, policy, scoring_protocol=args.scoring_protocol, input_contract=args.input_contract)
             record["generation"] = generation
             records.append(record)
             group.append(record)
             write_jsonl(partial_path, records)
-        scores = {mode: [row[mode] for row in group] for mode in ("sparse", "shaped")}
-        groups.append(
-            {
-                "task_id": task.task_id,
-                "family": task.family,
-                "rewards": scores,
-                "reward_stdev": {
-                    mode: statistics.pstdev(values) for mode, values in scores.items()
-                },
-            }
-        )
+        groups.append(summarize_group(task, group))
         print(json.dumps(groups[-1]), flush=True)
     partial_path.replace(args.output)
     summary = {
@@ -100,8 +118,10 @@ def main() -> int:
                 ),
                 "all_zero_groups": sum(not any(group["rewards"][mode]) for group in groups),
             }
-            for mode in ("sparse", "shaped")
+            for mode in ("sparse", "shaped", "strict_shaped", "state_shaped")
         },
+        "mixed_success_groups": sum(0 < group["successes"] < args.generations for group in groups),
+        "mean_unique_tool_trajectories": statistics.mean(group["unique_tool_trajectories"] for group in groups),
         "group_details": groups,
         **summarize_reports(records),
     }

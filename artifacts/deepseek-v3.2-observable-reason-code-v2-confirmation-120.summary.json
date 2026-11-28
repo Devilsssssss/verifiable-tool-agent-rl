@@ -1,0 +1,64 @@
+{
+  "run_name": "deepseek-v3.2-observable-reason-code-v2-confirmation-120",
+  "model_id": "deepseek-ai/DeepSeek-V3.2",
+  "seed": 42,
+  "temperature": 0.0,
+  "max_new_tokens": 512,
+  "reward_mode": "shaped",
+  "input_format": "openai-tools",
+  "input_intervention": "original",
+  "tasks_path": "data\\observable-reason-code-v2\\confirmation\\tasks_test.jsonl",
+  "tasks_sha256": "a59fc1d3056127ea09eb96d6e71072a0a872ac1fe4e94753c85c51de97b38569",
+  "limit": 120,
+  "scoring_protocol": "strict-v3-reason-code",
+  "input_contract": "reason-code-v2",
+  "api_usage": {
+    "prompt_tokens": 1548489,
+    "completion_tokens": 74513,
+    "total_tokens": 1623002
+  },
+  "overall": {
+    "tasks": 120,
+    "task_success": 1.0,
+    "policy_compliance": 1.0,
+    "mean_valid_tool_rate": 0.9988095238095238,
+    "mean_steps": 5.158333333333333,
+    "mean_progress": 0.7308333333333333,
+    "mean_shaped_reward": 1.3998809523809526,
+    "terminal_goal_completion": 1.0,
+    "format_error_tasks": 0,
+    "format_recovery_successes": 0,
+    "format_recovery_rate": null,
+    "target_order_inspection_rate": 1.0
+  },
+  "by_family": {
+    "return_eligible": {
+      "tasks": 60,
+      "task_success": 1.0,
+      "policy_compliance": 1.0,
+      "mean_valid_tool_rate": 0.9976190476190475,
+      "mean_steps": 5.55,
+      "mean_progress": 0.7283333333333334,
+      "mean_shaped_reward": 1.399761904761905,
+      "terminal_goal_completion": 1.0,
+      "format_error_tasks": 0,
+      "format_recovery_successes": 0,
+      "format_recovery_rate": null,
+      "target_order_inspection_rate": 1.0
+    },
+    "return_expired": {
+      "tasks": 60,
+      "task_success": 1.0,
+      "policy_compliance": 1.0,
+      "mean_valid_tool_rate": 1.0,
+      "mean_steps": 4.766666666666667,
+      "mean_progress": 0.7333333333333333,
+      "mean_shaped_reward": 1.4000000000000001,
+      "terminal_goal_completion": 1.0,
+      "format_error_tasks": 0,
+      "format_recovery_successes": 0,
+      "format_recovery_rate": null,
+      "target_order_inspection_rate": 1.0
+    }
+  }
+}

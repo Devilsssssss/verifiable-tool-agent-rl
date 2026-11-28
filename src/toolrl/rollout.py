@@ -6,7 +6,7 @@ from copy import deepcopy
 from functools import wraps
 from typing import Any, Literal
 
-from .environment import SCORING_PROTOCOL, RetailToolEnvironment
+from .environment import SCORING_PROTOCOL, RetailToolEnvironment, make_environment
 from .expert import reset_environment
 from .prompts import (
     INPUT_CONTRACTS,
@@ -79,7 +79,7 @@ def run_episode(
     input_contract: str = LEGACY_INPUT_CONTRACT,
     max_turns: int | None = None,
 ) -> dict[str, Any]:
-    environment = RetailToolEnvironment()
+    environment = make_environment(input_contract)
     reset_environment(
         environment,
         task,

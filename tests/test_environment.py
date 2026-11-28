@@ -1,10 +1,25 @@
 from __future__ import annotations
 
+import sys
+from dataclasses import replace
+from pathlib import Path
+from types import SimpleNamespace
+
 import pytest
 
 from toolrl.environment import REASON_CODE_SCORING_PROTOCOL, RetailToolEnvironment
 from toolrl.expert import repair_training_row, replay_expert, reset_environment
 from toolrl.generator import FAMILIES, generate_tasks
+
+sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
+from probe_reward_groups import select_probe_tasks, summarize_group
+
+from toolrl.position_shift import set_target_order_position, target_order_position
+
+sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
+from create_disjoint_grpo_data import make_pool
+
+from toolrl.audit import audit_tasks
 
 
 @pytest.mark.parametrize("family", FAMILIES)
@@ -242,3 +257,66 @@ def test_business_policy_violation_disqualifies_format_recovery() -> None:
     assert report["terminal_goal_satisfied"] is True
     assert report["format_recovery_success"] is False
     assert report["success"] is False
+
+
+def test_state_shaped_tracks_position_two_return_milestones():
+    task = next(task for task in generate_tasks({"train": 20}) if task.family == "return_eligible")
+    task = set_target_order_position(task, 2)
+    env = RetailToolEnvironment()
+    reset_environment(env, task, reward_mode="state_shaped")
+    email = task.initial_state["users"][0]["email"]
+    uid, target = int(task.initial_state["users"][0]["id"]), int(task.goal["order_id"])
+    distractor = next(int(row["id"]) for row in task.initial_state["orders"] if int(row["id"]) != target)
+    values = [env.reward_report["state_progress"]]
+    env.lookup_user(email); env.list_orders(uid); env.get_order(distractor); values.append(env.reward_report["state_progress"])
+    env.get_order(target); values.append(env.reward_report["state_progress"])
+    step = next(step for step in task.expert_plan if step["tool"] == "request_return")
+    env.request_return(**step["arguments"]); values.append(env.reward_report["state_progress"])
+    step = next(step for step in task.expert_plan if step["tool"] == "issue_refund")
+    env.issue_refund(**step["arguments"]); values.append(env.reward_report["state_progress"])
+    assert values == sorted(values) and len(set(values)) == 5
+    before = env.reward_report["state_shaped"]
+    env.get_order(target)
+    assert env.reward_report["state_shaped"] == before
+
+
+def test_group_probe_reports_trajectory_diversity_and_stdev():
+    task = SimpleNamespace(task_id="t", family="f")
+    def row(tool, reward):
+        return {"sparse": reward, "shaped": reward, "strict_shaped": reward, "state_shaped": reward, "success": bool(reward), "trace": [{"tool": tool, "arguments": {}}]}
+    collapsed = summarize_group(task, [row("lookup_user", 0), row("lookup_user", 0)])
+    diverse = summarize_group(task, [row("lookup_user", 0), row("get_order", 1)])
+    assert (collapsed["unique_tool_trajectories"], collapsed["reward_stdev"]["state_shaped"]) == (1, 0)
+    assert (diverse["unique_tool_trajectories"], diverse["reward_stdev"]["state_shaped"]) == (2, 0.5)
+
+
+def test_probe_task_selection_filters_training_and_stratifies():
+    tasks = generate_tasks({"train": 20, "test": 2}, seed=9)
+    tasks = [set_target_order_position(task, index % 2 + 1, output_split="train") for index, task in enumerate(tasks) if task.family in {"return_eligible", "return_expired"}]
+    tasks = [replace(task, split="return-boundary-train") for task in tasks[:2]] + tasks[2:]
+    selected = select_probe_tasks(tasks, 8, ["return_eligible", "return_expired"])
+    assert len(selected) == 8 and all(task.split.endswith("train") for task in selected)
+    assert {task.family for task in selected} == {"return_eligible", "return_expired"}
+    assert {(task.family, target_order_position(task)) for task in selected} >= {("return_eligible", 1), ("return_expired", 1)}
+
+
+def test_state_shaped_penalizes_return_window_violation():
+    task = next(task for task in generate_tasks({"train": 10}) if task.family == "return_eligible")
+    for order in task.initial_state["orders"]:
+        if order["id"] == task.goal["order_id"]:
+            order["days_since_delivery"] = 31
+    env = RetailToolEnvironment()
+    reset_environment(env, task, reward_mode="state_shaped")
+    for step in task.expert_plan[:3]:
+        getattr(env, step["tool"])(**step["arguments"])
+    before = env.reward_report["state_shaped"]
+    step = next(step for step in task.expert_plan if step["tool"] == "request_return")
+    env.request_return(**step["arguments"])
+    assert env.trace[-1]["violation"] == "return_window_closed"
+    assert env.reward_report["state_shaped"] < before
+
+
+def test_disjoint_pool_has_no_entity_overlap_and_strict_v3_experts_pass():
+    tasks = make_pool("train", 2, 20261127, 90_000_000, "rltrain.test", "Account email: {email}. Please process a return and refund for {old_name}.", 1) + make_pool("test", 2, 20261128, 95_000_000, "heldout.test", "", 1)
+    assert audit_tasks(tasks)["entity_overlap_across_splits"] == 0
+    assert all(replay_expert(task, scoring_protocol="strict-v3-reason-code", input_contract="reason-code-v2")["reward_report"]["success"] for task in tasks)

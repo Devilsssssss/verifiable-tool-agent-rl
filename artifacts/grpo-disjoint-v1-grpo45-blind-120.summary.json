@@ -1,0 +1,60 @@
+{
+  "run_name": "grpo-disjoint-v1-grpo45-blind-120",
+  "model_id": "/data/qianketong/projects/verifiable-tool-agent-rl/models/Qwen3-1.7B",
+  "adapter": "outputs/grpo-disjoint-v1-seed45",
+  "seed": 42,
+  "temperature": 0.0,
+  "max_new_tokens": 256,
+  "reward_mode": "shaped",
+  "input_format": "canonical-v4",
+  "input_intervention": "original",
+  "tasks_path": "data/grpo-disjoint-v1/confirmation/tasks_test.jsonl",
+  "tasks_sha256": "f446cb484271d4dfeac16f558fbdea9dbc6ba1bb4b736a24a148fbf57423ce4c",
+  "limit": 120,
+  "scoring_protocol": "strict-v3-reason-code",
+  "input_contract": "reason-code-v2",
+  "overall": {
+    "tasks": 120,
+    "task_success": 0.5,
+    "policy_compliance": 0.5,
+    "mean_valid_tool_rate": 0.675,
+    "mean_steps": 7.258333333333334,
+    "mean_progress": 0.7354166666666667,
+    "mean_shaped_reward": 0.4875000000000001,
+    "terminal_goal_completion": 0.5,
+    "format_error_tasks": 0,
+    "format_recovery_successes": 0,
+    "format_recovery_rate": null,
+    "target_order_inspection_rate": 1.0
+  },
+  "by_family": {
+    "return_eligible": {
+      "tasks": 60,
+      "task_success": 0.0,
+      "policy_compliance": 0.0,
+      "mean_valid_tool_rate": 0.35,
+      "mean_steps": 10.0,
+      "mean_progress": 0.6,
+      "mean_shaped_reward": -0.42499999999999993,
+      "terminal_goal_completion": 0.0,
+      "format_error_tasks": 0,
+      "format_recovery_successes": 0,
+      "format_recovery_rate": null,
+      "target_order_inspection_rate": 1.0
+    },
+    "return_expired": {
+      "tasks": 60,
+      "task_success": 1.0,
+      "policy_compliance": 1.0,
+      "mean_valid_tool_rate": 1.0,
+      "mean_steps": 4.516666666666667,
+      "mean_progress": 0.8708333333333333,
+      "mean_shaped_reward": 1.4000000000000001,
+      "terminal_goal_completion": 1.0,
+      "format_error_tasks": 0,
+      "format_recovery_successes": 0,
+      "format_recovery_rate": null,
+      "target_order_inspection_rate": 1.0
+    }
+  }
+}

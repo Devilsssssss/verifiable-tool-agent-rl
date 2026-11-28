@@ -8,10 +8,20 @@ from toolrl.environment import (
     REASON_CODE_SCORING_PROTOCOL,
     ReasonCodeRetailToolEnvironment,
     RetailToolEnvironment,
+    environment_class_for_contract,
+    make_environment,
 )
 from toolrl.generator import generate_tasks
-from toolrl.prompts import REASON_CODE_INPUT_CONTRACT
+from toolrl.prompts import INPUT_CONTRACTS, REASON_CODE_INPUT_CONTRACT
 from toolrl.rollout import environment_tools, run_episode
+
+
+def test_environment_factory_matches_contract_tools():
+    for contract in INPUT_CONTRACTS:
+        environment = make_environment(contract)
+        assert type(environment) is environment_class_for_contract(contract)
+        assert {tool.__name__ for tool in environment_tools(environment, input_contract=contract)} == {tool.__name__ for tool in environment_tools(environment_class_for_contract(contract)(), input_contract=contract)}
+        assert inspect.signature(environment.escalate_to_human) == inspect.signature(environment_class_for_contract(contract)().escalate_to_human)
 
 
 def test_tools_can_be_enumerated_before_environment_reset() -> None:

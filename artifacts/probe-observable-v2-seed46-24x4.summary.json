@@ -1,0 +1,994 @@
+{
+  "adapter": "outputs/qwen3-1.7b-observable-reason-code-v2-seed46",
+  "tasks": "data/observable-reason-code-v2/tasks_train.jsonl",
+  "tasks_sha256": "6aebe3a9eb8f619a176f3a2135457ad4461eb529ca8f257391a97500583d1189",
+  "groups": 24,
+  "generations": 4,
+  "seed": 101,
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "max_new_tokens_per_turn": 512,
+  "scope": "Transformers inference preflight, not native GRPO group measurements. Task action budgets stay fixed; native GRPO logs remain authoritative.",
+  "reward_modes": {
+    "sparse": {
+      "nonconstant_groups": 5,
+      "mean_group_stdev": 0.09858439182435161,
+      "all_zero_groups": 0
+    },
+    "shaped": {
+      "nonconstant_groups": 5,
+      "mean_group_stdev": 0.18021606136558938,
+      "all_zero_groups": 0
+    },
+    "strict_shaped": {
+      "nonconstant_groups": 5,
+      "mean_group_stdev": 0.18863312882155744,
+      "all_zero_groups": 0
+    },
+    "state_shaped": {
+      "nonconstant_groups": 5,
+      "mean_group_stdev": 0.178332115544751,
+      "all_zero_groups": 0
+    }
+  },
+  "mixed_success_groups": 5,
+  "mean_unique_tool_trajectories": 1.2083333333333333,
+  "group_details": [
+    {
+      "task_id": "train-return_eligible-0003-target-position-1",
+      "family": "return_eligible",
+      "rewards": {
+        "sparse": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "shaped": [
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001
+        ],
+        "strict_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ],
+        "state_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ]
+      },
+      "reward_stdev": {
+        "sparse": 0.0,
+        "shaped": 0.0,
+        "strict_shaped": 0.0,
+        "state_shaped": 0.0
+      },
+      "unique_tool_trajectories": 1,
+      "successes": 4
+    },
+    {
+      "task_id": "train-return_eligible-0008-target-position-2",
+      "family": "return_eligible",
+      "rewards": {
+        "sparse": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "shaped": [
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001
+        ],
+        "strict_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ],
+        "state_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ]
+      },
+      "reward_stdev": {
+        "sparse": 0.0,
+        "shaped": 0.0,
+        "strict_shaped": 0.0,
+        "state_shaped": 0.0
+      },
+      "unique_tool_trajectories": 1,
+      "successes": 4
+    },
+    {
+      "task_id": "train-return_expired-0009-target-position-1",
+      "family": "return_expired",
+      "rewards": {
+        "sparse": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "shaped": [
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001
+        ],
+        "strict_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ],
+        "state_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ]
+      },
+      "reward_stdev": {
+        "sparse": 0.0,
+        "shaped": 0.0,
+        "strict_shaped": 0.0,
+        "state_shaped": 0.0
+      },
+      "unique_tool_trajectories": 1,
+      "successes": 4
+    },
+    {
+      "task_id": "train-return_expired-0004-target-position-2",
+      "family": "return_expired",
+      "rewards": {
+        "sparse": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "shaped": [
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001
+        ],
+        "strict_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ],
+        "state_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ]
+      },
+      "reward_stdev": {
+        "sparse": 0.0,
+        "shaped": 0.0,
+        "strict_shaped": 0.0,
+        "state_shaped": 0.0
+      },
+      "unique_tool_trajectories": 1,
+      "successes": 4
+    },
+    {
+      "task_id": "train-return_eligible-0013-target-position-1",
+      "family": "return_eligible",
+      "rewards": {
+        "sparse": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "shaped": [
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001
+        ],
+        "strict_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ],
+        "state_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ]
+      },
+      "reward_stdev": {
+        "sparse": 0.0,
+        "shaped": 0.0,
+        "strict_shaped": 0.0,
+        "state_shaped": 0.0
+      },
+      "unique_tool_trajectories": 1,
+      "successes": 4
+    },
+    {
+      "task_id": "train-return_eligible-0028-target-position-2",
+      "family": "return_eligible",
+      "rewards": {
+        "sparse": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "shaped": [
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001
+        ],
+        "strict_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ],
+        "state_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ]
+      },
+      "reward_stdev": {
+        "sparse": 0.0,
+        "shaped": 0.0,
+        "strict_shaped": 0.0,
+        "state_shaped": 0.0
+      },
+      "unique_tool_trajectories": 1,
+      "successes": 4
+    },
+    {
+      "task_id": "train-return_expired-0019-target-position-1",
+      "family": "return_expired",
+      "rewards": {
+        "sparse": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "shaped": [
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001
+        ],
+        "strict_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ],
+        "state_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ]
+      },
+      "reward_stdev": {
+        "sparse": 0.0,
+        "shaped": 0.0,
+        "strict_shaped": 0.0,
+        "state_shaped": 0.0
+      },
+      "unique_tool_trajectories": 1,
+      "successes": 4
+    },
+    {
+      "task_id": "train-return_expired-0014-target-position-2",
+      "family": "return_expired",
+      "rewards": {
+        "sparse": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "shaped": [
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001
+        ],
+        "strict_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ],
+        "state_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ]
+      },
+      "reward_stdev": {
+        "sparse": 0.0,
+        "shaped": 0.0,
+        "strict_shaped": 0.0,
+        "state_shaped": 0.0
+      },
+      "unique_tool_trajectories": 1,
+      "successes": 4
+    },
+    {
+      "task_id": "train-return_eligible-0018-target-position-1",
+      "family": "return_eligible",
+      "rewards": {
+        "sparse": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "shaped": [
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001
+        ],
+        "strict_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ],
+        "state_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ]
+      },
+      "reward_stdev": {
+        "sparse": 0.0,
+        "shaped": 0.0,
+        "strict_shaped": 0.0,
+        "state_shaped": 0.0
+      },
+      "unique_tool_trajectories": 1,
+      "successes": 4
+    },
+    {
+      "task_id": "train-return_eligible-0038-target-position-2",
+      "family": "return_eligible",
+      "rewards": {
+        "sparse": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "shaped": [
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001
+        ],
+        "strict_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ],
+        "state_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ]
+      },
+      "reward_stdev": {
+        "sparse": 0.0,
+        "shaped": 0.0,
+        "strict_shaped": 0.0,
+        "state_shaped": 0.0
+      },
+      "unique_tool_trajectories": 1,
+      "successes": 4
+    },
+    {
+      "task_id": "train-return_expired-0024-target-position-1",
+      "family": "return_expired",
+      "rewards": {
+        "sparse": [
+          1.0,
+          1.0,
+          1.0,
+          0.0
+        ],
+        "shaped": [
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001,
+          -0.31999999999999984
+        ],
+        "strict_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          0.25
+        ],
+        "state_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          0.5
+        ]
+      },
+      "reward_stdev": {
+        "sparse": 0.4330127018922193,
+        "shaped": 0.7447818472546173,
+        "strict_shaped": 0.67116968793294,
+        "state_shaped": 0.5629165124598852
+      },
+      "unique_tool_trajectories": 2,
+      "successes": 3
+    },
+    {
+      "task_id": "train-return_expired-0029-target-position-2",
+      "family": "return_expired",
+      "rewards": {
+        "sparse": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "shaped": [
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001
+        ],
+        "strict_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ],
+        "state_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ]
+      },
+      "reward_stdev": {
+        "sparse": 0.0,
+        "shaped": 0.0,
+        "strict_shaped": 0.0,
+        "state_shaped": 0.0
+      },
+      "unique_tool_trajectories": 1,
+      "successes": 4
+    },
+    {
+      "task_id": "train-return_eligible-0023-target-position-1",
+      "family": "return_eligible",
+      "rewards": {
+        "sparse": [
+          0.0,
+          1.0,
+          1.0,
+          0.0
+        ],
+        "shaped": [
+          -0.42999999999999994,
+          1.4000000000000001,
+          1.4000000000000001,
+          -0.42999999999999994
+        ],
+        "strict_shaped": [
+          -0.18,
+          1.8,
+          1.8,
+          -0.18
+        ],
+        "state_shaped": [
+          -0.16000000000000003,
+          1.8,
+          1.8,
+          -0.16000000000000003
+        ]
+      },
+      "reward_stdev": {
+        "sparse": 0.5,
+        "shaped": 0.915,
+        "strict_shaped": 0.99,
+        "state_shaped": 0.98
+      },
+      "unique_tool_trajectories": 2,
+      "successes": 2
+    },
+    {
+      "task_id": "train-return_eligible-0053-target-position-2",
+      "family": "return_eligible",
+      "rewards": {
+        "sparse": [
+          0.0,
+          1.0,
+          1.0,
+          0.0
+        ],
+        "shaped": [
+          -0.4599999999999999,
+          1.4000000000000001,
+          1.4000000000000001,
+          -0.4599999999999999
+        ],
+        "strict_shaped": [
+          -0.2,
+          1.8,
+          1.8,
+          -0.2
+        ],
+        "state_shaped": [
+          -0.11000000000000001,
+          1.8,
+          1.8,
+          -0.11000000000000001
+        ]
+      },
+      "reward_stdev": {
+        "sparse": 0.5,
+        "shaped": 0.93,
+        "strict_shaped": 1.0,
+        "state_shaped": 0.9550000000000001
+      },
+      "unique_tool_trajectories": 2,
+      "successes": 2
+    },
+    {
+      "task_id": "train-return_expired-0034-target-position-1",
+      "family": "return_expired",
+      "rewards": {
+        "sparse": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "shaped": [
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001
+        ],
+        "strict_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ],
+        "state_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ]
+      },
+      "reward_stdev": {
+        "sparse": 0.0,
+        "shaped": 0.0,
+        "strict_shaped": 0.0,
+        "state_shaped": 0.0
+      },
+      "unique_tool_trajectories": 1,
+      "successes": 4
+    },
+    {
+      "task_id": "train-return_expired-0044-target-position-2",
+      "family": "return_expired",
+      "rewards": {
+        "sparse": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "shaped": [
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001
+        ],
+        "strict_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ],
+        "state_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ]
+      },
+      "reward_stdev": {
+        "sparse": 0.0,
+        "shaped": 0.0,
+        "strict_shaped": 0.0,
+        "state_shaped": 0.0
+      },
+      "unique_tool_trajectories": 1,
+      "successes": 4
+    },
+    {
+      "task_id": "train-return_eligible-0033-target-position-1",
+      "family": "return_eligible",
+      "rewards": {
+        "sparse": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "shaped": [
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001
+        ],
+        "strict_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ],
+        "state_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ]
+      },
+      "reward_stdev": {
+        "sparse": 0.0,
+        "shaped": 0.0,
+        "strict_shaped": 0.0,
+        "state_shaped": 0.0
+      },
+      "unique_tool_trajectories": 1,
+      "successes": 4
+    },
+    {
+      "task_id": "train-return_eligible-0058-target-position-2",
+      "family": "return_eligible",
+      "rewards": {
+        "sparse": [
+          0.0,
+          1.0,
+          0.0,
+          1.0
+        ],
+        "shaped": [
+          -0.4599999999999999,
+          1.4000000000000001,
+          -0.4599999999999999,
+          1.4000000000000001
+        ],
+        "strict_shaped": [
+          -0.2,
+          1.8,
+          -0.2,
+          1.8
+        ],
+        "state_shaped": [
+          -0.11000000000000001,
+          1.8,
+          -0.11000000000000001,
+          1.8
+        ]
+      },
+      "reward_stdev": {
+        "sparse": 0.5,
+        "shaped": 0.93,
+        "strict_shaped": 1.0,
+        "state_shaped": 0.9550000000000001
+      },
+      "unique_tool_trajectories": 2,
+      "successes": 2
+    },
+    {
+      "task_id": "train-return_expired-0039-target-position-1",
+      "family": "return_expired",
+      "rewards": {
+        "sparse": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "shaped": [
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001
+        ],
+        "strict_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ],
+        "state_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ]
+      },
+      "reward_stdev": {
+        "sparse": 0.0,
+        "shaped": 0.0,
+        "strict_shaped": 0.0,
+        "state_shaped": 0.0
+      },
+      "unique_tool_trajectories": 1,
+      "successes": 4
+    },
+    {
+      "task_id": "train-return_expired-0049-target-position-2",
+      "family": "return_expired",
+      "rewards": {
+        "sparse": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "shaped": [
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001
+        ],
+        "strict_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ],
+        "state_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ]
+      },
+      "reward_stdev": {
+        "sparse": 0.0,
+        "shaped": 0.0,
+        "strict_shaped": 0.0,
+        "state_shaped": 0.0
+      },
+      "unique_tool_trajectories": 1,
+      "successes": 4
+    },
+    {
+      "task_id": "train-return_eligible-0043-target-position-1",
+      "family": "return_eligible",
+      "rewards": {
+        "sparse": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "shaped": [
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001
+        ],
+        "strict_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ],
+        "state_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ]
+      },
+      "reward_stdev": {
+        "sparse": 0.0,
+        "shaped": 0.0,
+        "strict_shaped": 0.0,
+        "state_shaped": 0.0
+      },
+      "unique_tool_trajectories": 1,
+      "successes": 4
+    },
+    {
+      "task_id": "train-return_eligible-0083-target-position-2",
+      "family": "return_eligible",
+      "rewards": {
+        "sparse": [
+          0.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "shaped": [
+          -0.4599999999999999,
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001
+        ],
+        "strict_shaped": [
+          -0.2,
+          1.8,
+          1.8,
+          1.8
+        ],
+        "state_shaped": [
+          -0.11000000000000001,
+          1.8,
+          1.8,
+          1.8
+        ]
+      },
+      "reward_stdev": {
+        "sparse": 0.4330127018922193,
+        "shaped": 0.8054036255195279,
+        "strict_shaped": 0.8660254037844387,
+        "state_shaped": 0.8270542606141389
+      },
+      "unique_tool_trajectories": 2,
+      "successes": 3
+    },
+    {
+      "task_id": "train-return_expired-0064-target-position-1",
+      "family": "return_expired",
+      "rewards": {
+        "sparse": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "shaped": [
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001
+        ],
+        "strict_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ],
+        "state_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ]
+      },
+      "reward_stdev": {
+        "sparse": 0.0,
+        "shaped": 0.0,
+        "strict_shaped": 0.0,
+        "state_shaped": 0.0
+      },
+      "unique_tool_trajectories": 1,
+      "successes": 4
+    },
+    {
+      "task_id": "train-return_expired-0054-target-position-2",
+      "family": "return_expired",
+      "rewards": {
+        "sparse": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "shaped": [
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001,
+          1.4000000000000001
+        ],
+        "strict_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ],
+        "state_shaped": [
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ]
+      },
+      "reward_stdev": {
+        "sparse": 0.0,
+        "shaped": 0.0,
+        "strict_shaped": 0.0,
+        "state_shaped": 0.0
+      },
+      "unique_tool_trajectories": 1,
+      "successes": 4
+    }
+  ],
+  "overall": {
+    "tasks": 96,
+    "task_success": 0.9166666666666666,
+    "policy_compliance": 0.9166666666666666,
+    "mean_valid_tool_rate": 0.9520833333333334,
+    "mean_steps": 5.322916666666667,
+    "mean_progress": 0.7640625,
+    "mean_shaped_reward": 1.2470833333333335,
+    "terminal_goal_completion": 0.9270833333333334,
+    "format_error_tasks": 0,
+    "format_recovery_successes": 0,
+    "format_recovery_rate": null,
+    "target_order_inspection_rate": 1.0
+  },
+  "by_family": {
+    "return_eligible": {
+      "tasks": 48,
+      "task_success": 0.8541666666666666,
+      "policy_compliance": 0.8541666666666666,
+      "mean_valid_tool_rate": 0.9083333333333333,
+      "mean_steps": 6.125,
+      "mean_progress": 0.7333333333333334,
+      "mean_shaped_reward": 1.1300000000000001,
+      "terminal_goal_completion": 0.8541666666666666,
+      "format_error_tasks": 0,
+      "format_recovery_successes": 0,
+      "format_recovery_rate": null,
+      "target_order_inspection_rate": 1.0
+    },
+    "return_expired": {
+      "tasks": 48,
+      "task_success": 0.9791666666666666,
+      "policy_compliance": 0.9791666666666666,
+      "mean_valid_tool_rate": 0.9958333333333332,
+      "mean_steps": 4.520833333333333,
+      "mean_progress": 0.7947916666666667,
+      "mean_shaped_reward": 1.3641666666666667,
+      "terminal_goal_completion": 1.0,
+      "format_error_tasks": 0,
+      "format_recovery_successes": 0,
+      "format_recovery_rate": null,
+      "target_order_inspection_rate": 1.0
+    }
+  }
+}

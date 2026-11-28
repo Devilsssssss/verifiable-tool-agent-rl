@@ -22,16 +22,16 @@ def main() -> int:
         print("usage: remote_get.py <remote> <local>", file=sys.stderr)
         return 2
     remote, local = sys.argv[1], sys.argv[2]
-    password = os.environ.get("QKT_SERVER_PASSWORD")
-    if not password:
-        print("ERROR: set QKT_SERVER_PASSWORD first", file=sys.stderr)
+    host, username, password = (os.environ.get(key) for key in ("QKT_SERVER_HOST", "QKT_SERVER_USER", "QKT_SERVER_PASSWORD"))
+    if not all((host, username, password)):
+        print("ERROR: set QKT_SERVER_HOST, QKT_SERVER_USER, and QKT_SERVER_PASSWORD", file=sys.stderr)
         return 2
     client = paramiko.SSHClient()
     client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
     client.connect(
-        "10.199.161.82",
-        port=22,
-        username="qianketong",
+        host,
+        port=int(os.environ.get("QKT_SERVER_PORT", "22")),
+        username=username,
         password=password,
         timeout=15,
         allow_agent=False,

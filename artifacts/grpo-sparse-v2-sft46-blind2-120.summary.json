@@ -1,0 +1,60 @@
+{
+  "run_name": "grpo-sparse-v2-sft46-blind2-120",
+  "model_id": "/data/qianketong/projects/verifiable-tool-agent-rl/models/Qwen3-1.7B",
+  "adapter": "outputs/qwen3-1.7b-observable-reason-code-v2-seed46",
+  "seed": 42,
+  "temperature": 0.0,
+  "max_new_tokens": 256,
+  "reward_mode": "shaped",
+  "input_format": "canonical-v4",
+  "input_intervention": "original",
+  "tasks_path": "data/grpo-disjoint-v1/confirmation_v2/tasks_test.jsonl",
+  "tasks_sha256": "2bb3301619a65f00c357453fb3e385403b1655a7142778bf629ab7881ffeac32",
+  "limit": 120,
+  "scoring_protocol": "strict-v3-reason-code",
+  "input_contract": "reason-code-v2",
+  "overall": {
+    "tasks": 120,
+    "task_success": 0.5666666666666667,
+    "policy_compliance": 0.7666666666666667,
+    "mean_valid_tool_rate": 0.9394444444444444,
+    "mean_steps": 5.583333333333333,
+    "mean_progress": 0.7908333333333334,
+    "mean_shaped_reward": 0.7841111111111112,
+    "terminal_goal_completion": 0.75,
+    "format_error_tasks": 0,
+    "format_recovery_successes": 0,
+    "format_recovery_rate": null,
+    "target_order_inspection_rate": 0.9916666666666667
+  },
+  "by_family": {
+    "return_eligible": {
+      "tasks": 60,
+      "task_success": 0.5166666666666667,
+      "policy_compliance": 0.9,
+      "mean_valid_tool_rate": 0.94,
+      "mean_steps": 5.883333333333334,
+      "mean_progress": 0.8066666666666666,
+      "mean_shaped_reward": 0.8143333333333335,
+      "terminal_goal_completion": 0.5166666666666667,
+      "format_error_tasks": 0,
+      "format_recovery_successes": 0,
+      "format_recovery_rate": null,
+      "target_order_inspection_rate": 0.9833333333333333
+    },
+    "return_expired": {
+      "tasks": 60,
+      "task_success": 0.6166666666666667,
+      "policy_compliance": 0.6333333333333333,
+      "mean_valid_tool_rate": 0.9388888888888889,
+      "mean_steps": 5.283333333333333,
+      "mean_progress": 0.775,
+      "mean_shaped_reward": 0.753888888888889,
+      "terminal_goal_completion": 0.9833333333333333,
+      "format_error_tasks": 0,
+      "format_recovery_successes": 0,
+      "format_recovery_rate": null,
+      "target_order_inspection_rate": 1.0
+    }
+  }
+}

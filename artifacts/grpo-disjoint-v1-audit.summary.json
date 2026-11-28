@@ -1,0 +1,24 @@
+{
+  "tasks": 600,
+  "split_counts": {
+    "grpo-disjoint-confirmation": 120,
+    "grpo-disjoint-confirmation-v2": 120,
+    "grpo-disjoint-train": 240,
+    "observable-reason-code-v2-confirmation": 120
+  },
+  "family_counts": {
+    "return_eligible": 300,
+    "return_expired": 300
+  },
+  "expert_successes": 600,
+  "noop_successes": 0,
+  "direct_shortcut_successes": 0,
+  "mean_expert_shaped_reward": 1.4000000000000001,
+  "entity_overlap_across_splits": 0,
+  "task_sha256": "673d14de61d6185314154d1d33ea66edcf3162c7c184784f50e82a7f4b3031e2",
+  "status": "pass",
+  "train_tasks": 240,
+  "confirmation_tasks": 120,
+  "confirmation_v2_tasks": 120,
+  "strict_v3_expert_passes": 480
+}

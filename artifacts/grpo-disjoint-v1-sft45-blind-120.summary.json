@@ -1,0 +1,60 @@
+{
+  "run_name": "grpo-disjoint-v1-sft45-blind-120",
+  "model_id": "/data/qianketong/projects/verifiable-tool-agent-rl/models/Qwen3-1.7B",
+  "adapter": "outputs/qwen3-1.7b-observable-reason-code-v2-seed45",
+  "seed": 42,
+  "temperature": 0.0,
+  "max_new_tokens": 256,
+  "reward_mode": "shaped",
+  "input_format": "canonical-v4",
+  "input_intervention": "original",
+  "tasks_path": "data/grpo-disjoint-v1/confirmation/tasks_test.jsonl",
+  "tasks_sha256": "f446cb484271d4dfeac16f558fbdea9dbc6ba1bb4b736a24a148fbf57423ce4c",
+  "limit": 120,
+  "scoring_protocol": "strict-v3-reason-code",
+  "input_contract": "reason-code-v2",
+  "overall": {
+    "tasks": 120,
+    "task_success": 0.525,
+    "policy_compliance": 0.6416666666666667,
+    "mean_valid_tool_rate": 0.9352777777777778,
+    "mean_steps": 5.366666666666666,
+    "mean_progress": 0.8,
+    "mean_shaped_reward": 0.6611944444444445,
+    "terminal_goal_completion": 0.8833333333333333,
+    "format_error_tasks": 0,
+    "format_recovery_successes": 0,
+    "format_recovery_rate": null,
+    "target_order_inspection_rate": 1.0
+  },
+  "by_family": {
+    "return_eligible": {
+      "tasks": 60,
+      "task_success": 0.7833333333333333,
+      "policy_compliance": 1.0,
+      "mean_valid_tool_rate": 1.0,
+      "mean_steps": 5.5,
+      "mean_progress": 0.8,
+      "mean_shaped_reward": 1.1703333333333332,
+      "terminal_goal_completion": 0.7833333333333333,
+      "format_error_tasks": 0,
+      "format_recovery_successes": 0,
+      "format_recovery_rate": null,
+      "target_order_inspection_rate": 1.0
+    },
+    "return_expired": {
+      "tasks": 60,
+      "task_success": 0.26666666666666666,
+      "policy_compliance": 0.2833333333333333,
+      "mean_valid_tool_rate": 0.8705555555555555,
+      "mean_steps": 5.233333333333333,
+      "mean_progress": 0.8,
+      "mean_shaped_reward": 0.1520555555555557,
+      "terminal_goal_completion": 0.9833333333333333,
+      "format_error_tasks": 0,
+      "format_recovery_successes": 0,
+      "format_recovery_rate": null,
+      "target_order_inspection_rate": 1.0
+    }
+  }
+}

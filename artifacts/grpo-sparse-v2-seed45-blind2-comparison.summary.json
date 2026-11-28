@@ -1,0 +1,27 @@
+{
+  "baseline": "artifacts/grpo-sparse-v2-sft45-blind2-120.jsonl",
+  "candidate": "artifacts/grpo-sparse-v2-grpo45-blind2-120.jsonl",
+  "paired_tasks": 120,
+  "protocol": {
+    "tasks_sha256": "2bb3301619a65f00c357453fb3e385403b1655a7142778bf629ab7881ffeac32",
+    "limit": 120,
+    "seed": 42,
+    "temperature": 0.0,
+    "max_new_tokens": 256,
+    "input_format": "canonical-v4",
+    "scoring_protocol": "strict-v3-reason-code",
+    "input_intervention": "original"
+  },
+  "baseline_successes": 61,
+  "candidate_successes": 92,
+  "gained_tasks": 31,
+  "lost_tasks": 0,
+  "strict_success_difference": 0.25833333333333336,
+  "paired_bootstrap_95_interval": [
+    0.18333333333333332,
+    0.3333333333333333
+  ],
+  "bootstrap_seed": 42,
+  "bootstrap_resamples": 5000,
+  "scope": "Exploratory paired task bootstrap; tasks share synthetic templates. Does not quantify model-training seed variability or establish causality. A degenerate all-zero interval is not evidence of population equivalence. Comparisons with an input intervention are valid only within that same intervention."
+}
